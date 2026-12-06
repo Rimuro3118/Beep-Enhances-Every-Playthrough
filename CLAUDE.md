@@ -37,7 +37,7 @@ npm run build          # build Windows (dist/win-unpacked)
 
 Reglas: nunca escribir mods.cfg sin confirmación; no hacer push; no pasar nada a `mejoras` todavía; todas las pruebas en verde al cerrar cada bloque; rutas `/c/...` en bash y `C:\...` con `;` en comandos para PowerShell.
 
-### Bloque A — pendientes de la sesión anterior
+### Bloque A — pendientes de la sesión anterior (hecho salvo el punto 4; esperando revisión)
 1. Guardar CLAUDE.md en git.
 2. `npm run build`: comprobar que el paquete incluye kenshi-sorter y que el panel Ordenador funciona compilado; corregir si no.
 3. Borrar el ordenador antiguo `lib/sorter/` (+ `tools/sorter/`) y sus pruebas.
