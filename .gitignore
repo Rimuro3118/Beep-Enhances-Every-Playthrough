@@ -3,3 +3,7 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Ordenador: caché de Steam y resultados locales
+tools/sorter/cache/
+tools/sorter/salida/
