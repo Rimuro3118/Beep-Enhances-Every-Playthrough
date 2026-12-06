@@ -34,10 +34,8 @@
       "lib/**/*",
       "worker/**/*",
       "renderer/**/*",
-      "renderer/locales/**/*"
-    ],
-    "asarUnpack": [
-      "worker/**/*"
+      "renderer/locales/**/*",
+      "!node_modules/kenshi-sorter/{salida,scripts,test,tests}${/*}"
     ]
   },
   "devDependencies": {

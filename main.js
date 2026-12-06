@@ -37,10 +37,9 @@ const workerPending = new Map(); // request id -> { resolve, reject, sender }
 function ensureWorker() {
   if (worker) return worker;
 
-  // In a packaged build __dirname points inside app.asar; worker/ is unpacked beside
-  // it (asarUnpack in package.json), so resolve to the real file on disk.
-  const workerEntry = path.join(__dirname, 'worker', 'conflict-worker.js')
-    .replace(`${path.sep}app.asar${path.sep}`, `${path.sep}app.asar.unpacked${path.sep}`);
+  // Runs from inside app.asar in a packaged build: the worker requires ../lib/*, which only
+  // exists in the asar (unpacking the worker alone broke those requires).
+  const workerEntry = path.join(__dirname, 'worker', 'conflict-worker.js');
 
   // Fail loudly instead of leaving requests waiting on a process that never starts.
   if (!require('fs').existsSync(workerEntry)) {
