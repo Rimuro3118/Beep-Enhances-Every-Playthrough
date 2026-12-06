@@ -1900,7 +1900,12 @@ function createColumn(catId, name, color, globalOrder) {
   // Header
   const header = document.createElement('div');
   header.className = 'column-header';
-  header.style.borderTopColor = color;
+  // Sections are told apart by their number, not by colour (colour is kept for meaning).
+  const ordenadas = [...categories].sort((a, b) => a.order - b.order);
+  const indice = ordenadas.findIndex((c) => c.id === catId);
+  const numeroTag = document.createElement('span');
+  numeroTag.className = 'section-tag';
+  numeroTag.textContent = indice >= 0 ? String(indice + 1) : '\u2013';
 
   // Category toggle checkbox
   const catMods = getModsForCategory(catId);
@@ -2007,7 +2012,7 @@ function createColumn(catId, name, color, globalOrder) {
 
     const headerRow1 = document.createElement('div');
     headerRow1.className = 'column-header-row';
-    headerRow1.append(headerName, headerCount);
+    headerRow1.append(numeroTag, headerName, headerCount);
 
     // Color button
     const colorBtn = document.createElement('span');
@@ -2053,13 +2058,13 @@ function createColumn(catId, name, color, globalOrder) {
 
     const headerRow2 = document.createElement('div');
     headerRow2.className = 'column-header-row';
-    headerRow2.append(headerCb, moveUp, moveDown, colorBtn, minimizeBtn, deleteBtn);
+    headerRow2.append(headerCb, moveUp, moveDown, minimizeBtn, deleteBtn);
 
     header.append(headerRow1, headerRow2);
   } else {
     const headerRow1 = document.createElement('div');
     headerRow1.className = 'column-header-row';
-    headerRow1.append(headerName, headerCount);
+    headerRow1.append(numeroTag, headerName, headerCount);
 
     const headerRow2 = document.createElement('div');
     headerRow2.className = 'column-header-row';

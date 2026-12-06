@@ -82,6 +82,9 @@
       </div>
       <div class="toolbar-right">
         <div class="btn-group">
+          <button id="ordenador-btn" class="btn" data-i18n="ordenador.boton" data-i18n-title="ordenador.botonTooltip" title="Propose a load order">Sort</button>
+        </div>
+        <div class="btn-group">
           <button id="ai-export-btn" class="btn" data-i18n="toolbar.aiExport">AI Sort Export</button>
           <button id="ai-import-btn" class="btn" data-i18n="toolbar.aiImport">AI Sort Import</button>
         </div>
@@ -626,8 +629,73 @@ Test.mod</pre>
     </div>
   </div>
 
+  <!-- Load-order sorter: analysis is read-only; mods.cfg is written only after confirming -->
+  <section id="ordenador" class="ordenador hidden" role="dialog" aria-modal="true" aria-labelledby="ord-titulo">
+    <header class="ord-cabecera">
+      <h2 id="ord-titulo" data-i18n="ordenador.titulo">Load order sorter</h2>
+      <div class="ord-opciones">
+        <fieldset class="ord-segmentado">
+          <legend data-i18n="ordenador.parches">Patches</legend>
+          <label><input type="radio" name="ord-parches" value="pegados" checked> <span data-i18n="ordenador.parchesPegados">Under their parent</span></label>
+          <label><input type="radio" name="ord-parches" value="juntos"> <span data-i18n="ordenador.parchesJuntos">Together in [9]</span></label>
+        </fieldset>
+        <label class="ord-check"><input type="checkbox" id="ord-todos"> <span data-i18n="ordenador.incluirInactivos">Include inactive mods</span></label>
+        <label class="ord-check"><input type="checkbox" id="ord-guias" checked> <span data-i18n="ordenador.usarGuias">Use guide knowledge</span></label>
+      </div>
+      <span id="ord-estado" class="ord-estado" aria-live="polite"></span>
+      <button id="ord-analizar" class="btn" data-i18n="ordenador.analizar">Analyse</button>
+      <button id="ord-cerrar" class="btn btn-icon" data-i18n-title="ordenador.cerrar" title="Close" aria-label="Close">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </header>
+
+    <div class="ord-cuerpo">
+      <div class="ord-lista-wrap">
+        <div class="ord-lista-cabecera" aria-hidden="true">
+          <span class="ord-c-pos">#</span>
+          <span class="ord-c-delta" data-i18n="ordenador.colAntes">Was</span>
+          <span class="ord-c-mod" data-i18n="ordenador.colMod">Section · mod</span>
+          <span class="ord-c-flags" data-i18n="ordenador.colEstado">Status</span>
+        </div>
+        <ol id="ord-lista" class="ord-lista" role="listbox" tabindex="0" data-i18n-aria="ordenador.titulo"></ol>
+        <div id="ord-vacio" class="ord-vacio">
+          <p data-i18n="ordenador.vacio">Analyse your mods to see the proposed order. Nothing is written until you confirm.</p>
+        </div>
+      </div>
+
+      <aside class="ord-lateral">
+        <nav class="ord-pestanas" role="tablist">
+          <button class="ord-pestana activa" data-pestana="mod" role="tab" data-i18n="ordenador.pestanaMod">Mod</button>
+          <button class="ord-pestana" data-pestana="avisos" role="tab"><span data-i18n="ordenador.pestanaAvisos">Warnings</span> <span id="ord-n-avisos" class="ord-n"></span></button>
+          <button class="ord-pestana" data-pestana="conflictos" role="tab"><span data-i18n="ordenador.pestanaConflictos">Conflicts</span> <span id="ord-n-conflictos" class="ord-n"></span></button>
+        </nav>
+        <div id="ord-panel-mod" class="ord-panel"></div>
+        <div id="ord-panel-avisos" class="ord-panel hidden"></div>
+        <div id="ord-panel-conflictos" class="ord-panel hidden"></div>
+      </aside>
+    </div>
+
+    <footer class="ord-pie">
+      <div class="ord-respaldos">
+        <label for="ord-respaldo-sel" data-i18n="ordenador.respaldos">Backups</label>
+        <select id="ord-respaldo-sel"></select>
+        <button id="ord-restaurar" class="btn" data-i18n="ordenador.restaurar">Restore…</button>
+      </div>
+      <div id="ord-acciones" class="ord-acciones">
+        <span id="ord-resumen-cambios" class="ord-resumen"></span>
+        <button id="ord-aplicar" class="btn btn-primary" disabled data-i18n="ordenador.aplicar">Apply order…</button>
+      </div>
+      <div id="ord-confirmar" class="ord-confirmar hidden" role="alertdialog" aria-live="assertive">
+        <p id="ord-confirmar-texto"></p>
+        <button id="ord-confirmar-no" class="btn" data-i18n="ordenador.volver">Go back</button>
+        <button id="ord-confirmar-si" class="btn btn-primary" data-i18n="ordenador.escribir">Write mods.cfg</button>
+      </div>
+    </footer>
+  </section>
+
   <script src="i18n.js"></script>
   <script src="deps.js"></script>
   <script src="app.js"></script>
+  <script src="ordenador.js"></script>
 </body>
 </html>

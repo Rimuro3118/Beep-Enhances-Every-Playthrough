@@ -11,12 +11,14 @@
 
 const { detectConflicts } = require('../lib/conflict-detector');
 const zoneDiff = require('../lib/zone-diff');
+const { analizarInstalacion } = require('../lib/sorter/analizar-instalacion');
+const steamApi = require('../lib/steam-api');
 
 function send(msg) {
   process.parentPort.postMessage(msg);
 }
 
-process.parentPort.on('message', (event) => {
+process.parentPort.on('message', async (event) => {
   const request = event.data || {};
   const { id, type, payload } = request;
   if (id === undefined) return;
@@ -34,6 +36,14 @@ process.parentPort.on('message', (event) => {
         break;
       case 'diff-sector-conflict':
         data = zoneDiff.diffSectorConflict(payload.zonePathsByMod, payload.gamePath, payload.zx, payload.zy);
+        break;
+      case 'ordenador-analizar':
+        // Load-order proposal: reads .mod files (heavy with hundreds of mods), never writes.
+        data = await analizarInstalacion({
+          ...payload,
+          detallesSteam: payload.sinRed ? null : (ids) => steamApi.fetchWorkshopDetails(ids),
+          progreso: (fase, done, total) => onProgress({ phase: `ordenador-${fase}`, done, total }),
+        });
         break;
       case 'invalidate-conflict-cache':
         // eslint-disable-next-line global-require

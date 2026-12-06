@@ -7,6 +7,14 @@ const steamDetect = require('./lib/steam-detect');
 const steamApi = require('./lib/steam-api');
 const updater = require('./lib/updater');
 
+const { leerOverrides, guardarOverrides, ponerOverride } = require('./lib/sorter/overrides');
+
+// Lets tests and screenshots run against a throwaway profile without touching the real one.
+if (process.env.BEEP_USER_DATA) app.setPath('userData', process.env.BEEP_USER_DATA);
+
+const rutaOverrides = () => path.join(app.getPath('userData'), 'overrides.json');
+const dirHistorialCfg = () => path.join(app.getPath('userData'), 'historial-mods-cfg');
+
 let mainWindow;
 
 // --- Worker process -------------------------------------------------------
@@ -132,7 +140,45 @@ ipcMain.handle('discover-mods', (_event, config) => {
 });
 
 ipcMain.handle('save-load-order', (_event, data) => {
-  return loadOrder.saveLoadOrder(data.gamePath, data.activeModFilenames);
+  return loadOrder.saveLoadOrder(data.gamePath, data.activeModFilenames, { historialDir: dirHistorialCfg() });
+});
+
+// --- Ordenador (load-order proposal) ---------------------------------------
+// Analysis only reads; mods.cfg is written solely through save-load-order, after the
+// user confirms, and every write keeps mods.cfg.bak plus a timestamped history copy.
+
+ipcMain.handle('ordenador-analizar', (event, opciones) => {
+  const o = opciones || {};
+  return callWorker('ordenador-analizar', {
+    gamePath: o.gamePath,
+    steamModsPath: o.steamModsPath || undefined,
+    todos: !!o.todos,
+    parches: o.parches === 'juntos' ? 'juntos' : 'pegados',
+    usarGuias: o.usarGuias !== false,
+    overrides: leerOverrides(rutaOverrides()),
+  }, event.sender);
+});
+
+ipcMain.handle('ordenador-overrides', () => leerOverrides(rutaOverrides()));
+
+ipcMain.handle('ordenador-poner-override', (_event, clave, cambio) => {
+  const datos = ponerOverride(leerOverrides(rutaOverrides()), String(clave), cambio || null);
+  guardarOverrides(rutaOverrides(), datos);
+  return datos;
+});
+
+ipcMain.handle('ordenador-respaldos', (_event, gamePath) => {
+  const bak = path.join(gamePath, 'data', 'mods.cfg.bak');
+  const fs = require('fs');
+  const lista = loadOrder.listarRespaldos(dirHistorialCfg()).map((ruta) => ({ ruta, nombre: path.basename(ruta), fecha: fs.statSync(ruta).mtime.toISOString(), bak: false }));
+  if (fs.existsSync(bak)) lista.unshift({ ruta: bak, nombre: 'mods.cfg.bak', fecha: fs.statSync(bak).mtime.toISOString(), bak: true });
+  return lista;
+});
+
+ipcMain.handle('ordenador-leer-respaldo', (_event, ruta) => {
+  const permitido = ruta.endsWith('mods.cfg.bak') || path.dirname(ruta) === dirHistorialCfg();
+  if (!permitido) throw new Error('Ruta de respaldo no permitida');
+  return require('fs').readFileSync(ruta, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 });
 
 // Mod Packs — stored alongside the app for portability
