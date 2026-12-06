@@ -81,6 +81,7 @@
   "category.changeColor": "更改颜色",
   "category.delete": "删除分类",
   "category.moveTo": "移动到分类：",
+  "context.filterCategories": "筛选分类…",
   "category.newTitle": "新分类",
   "category.namePlaceholder": "分类名称...",
   "category.namePrompt": "分类名称：",

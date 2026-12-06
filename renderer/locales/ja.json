@@ -81,6 +81,7 @@
   "category.changeColor": "色を変更",
   "category.delete": "カテゴリを削除",
   "category.moveTo": "カテゴリに移動:",
+  "context.filterCategories": "カテゴリを絞り込む…",
   "category.newTitle": "新しいカテゴリ",
   "category.namePlaceholder": "カテゴリ名...",
   "category.namePrompt": "カテゴリ名:",

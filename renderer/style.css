@@ -836,6 +836,38 @@ body.kenshi-theme .drag-ghost-more {
   border-color: #8ab4f8;
 }
 
+/* Mod menu never taller than the window: the fixed rows stay, the category list scrolls (#2). */
+#mod-context-menu {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 8px);
+}
+
+#mod-context-menu > * {
+  flex-shrink: 0;
+}
+
+#mod-context-categories {
+  flex: 1 1 auto;
+  min-height: 60px;
+  overflow-y: auto;
+}
+
+.context-cat-filter {
+  margin: 2px 8px 4px;
+  padding: 4px 6px;
+  background: #1a1a1e;
+  color: #e0e0e0;
+  border: 1px solid #444;
+  border-radius: 3px;
+  font-size: 12px;
+  outline: none;
+}
+
+.context-cat-filter:focus {
+  border-color: #8ab4f8;
+}
+
 .context-send-range {
   font-size: 10px;
   color: #666;

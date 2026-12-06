@@ -81,6 +81,7 @@
   "category.changeColor": "Alterar Cor",
   "category.delete": "Excluir Categoria",
   "category.moveTo": "Mover para a categoria:",
+  "context.filterCategories": "Filtrar categorias…",
   "category.newTitle": "Nova Categoria",
   "category.namePlaceholder": "Nome da categoria...",
   "category.namePrompt": "Nome da categoria:",

@@ -81,6 +81,7 @@
   "category.changeColor": "Изменить цвет",
   "category.delete": "Удалить категорию",
   "category.moveTo": "Переместить в категорию:",
+  "context.filterCategories": "Фильтр категорий…",
   "category.newTitle": "Новая категория",
   "category.namePlaceholder": "Название категории...",
   "category.namePrompt": "Название категории:",

@@ -2651,8 +2651,33 @@ function showModContextMenu(x, y, mod) {
     modContextCategories.appendChild(item);
   }
 
+  // With many categories, offer a filter box (Enter moves to the first match).
+  const showFilter = allCats.length > CATEGORY_FILTER_MIN;
+  modCatFilter.value = '';
+  modCatFilter.classList.toggle('hidden', !showFilter);
+
+  modContextCategories.scrollTop = 0;
   clampMenuPosition(modContextMenu, x, y);
+  if (showFilter) modCatFilter.focus();
 }
+
+const CATEGORY_FILTER_MIN = 10;
+const modCatFilter = document.getElementById('mod-context-cat-filter');
+modCatFilter.addEventListener('click', (e) => e.stopPropagation());
+modCatFilter.addEventListener('input', () => {
+  const q = modCatFilter.value.trim().toLowerCase();
+  for (const item of modContextCategories.querySelectorAll('.context-item')) {
+    if (!item.querySelector('.context-cat-dot')) continue; // bulk-count header
+    item.classList.toggle('hidden', q !== '' && !item.textContent.toLowerCase().includes(q));
+  }
+});
+modCatFilter.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') hideContextMenu();
+  if (e.key !== 'Enter') return;
+  const first = [...modContextCategories.querySelectorAll('.context-item')]
+    .find((el) => el.querySelector('.context-cat-dot') && !el.classList.contains('hidden'));
+  if (first) first.click();
+});
 
 document.addEventListener('click', hideContextMenu);
 document.addEventListener('contextmenu', (e) => {

@@ -81,6 +81,7 @@
   "category.changeColor": "색상 변경",
   "category.delete": "카테고리 삭제",
   "category.moveTo": "카테고리로 이동:",
+  "context.filterCategories": "카테고리 필터…",
   "category.newTitle": "새 카테고리",
   "category.namePlaceholder": "카테고리 이름...",
   "category.namePrompt": "카테고리 이름:",

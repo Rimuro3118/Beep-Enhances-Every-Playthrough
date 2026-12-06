@@ -81,6 +81,7 @@
   "category.changeColor": "Renk Değiştir",
   "category.delete": "Kategoriyi Sil",
   "category.moveTo": "Kategoriye taşı:",
+  "context.filterCategories": "Kategorileri filtrele…",
   "category.newTitle": "Yeni Kategori",
   "category.namePlaceholder": "Kategori adı...",
   "category.namePrompt": "Kategori adı:",
