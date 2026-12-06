@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+Guía para Claude Code en este repositorio. Todo en español.
+
+## Proyecto
+
+BEEP Kenshi Mod Manager: app Electron (CommonJS, `require`) para ordenar mods de Kenshi (mods.cfg), detectar conflictos y dependencias. Fork propio; el trabajo va en la rama `mejoras`. Remotos: `origin` (original) y `lurmou` (fork con v1.2.11–1.2.12).
+
+## Comandos
+
+```sh
+npm start              # electron .
+npm test               # node --test (tests/*.test.js)
+node --test tests/deps.test.js   # un solo archivo
+npm run build          # build Windows (dist/win-unpacked)
+```
+
+## Arquitectura
+
+- `main.js` / `preload.js` — proceso principal de Electron e IPC.
+- `lib/` — lógica (parser de .mod/FCS, orden de carga, conflictos, Steam API, filtro de falsos positivos en `asset-filter.js`).
+- `worker/conflict-worker.js` — escaneo de conflictos en un worker.
+- `renderer/` — UI (`app.js`, `deps.js`, `i18n.js`, `locales/*.json` en 11 idiomas).
+- `tools/mod-db-builder/` — herramienta aparte para categorizar mods del Workshop.
+- `tests/` — `node:test` + `node:assert/strict`.
+
+## Reglas
+
+- Cada función nueva o arreglo lleva su prueba en `tests/`; correr `npm test` tras cada cambio y no dar nada por terminado si falla.
+- Textos de UI nuevos: añadir la clave en todos los `renderer/locales/*.json` (mínimo `es` y `en`).
+- Verificar la UI uno mismo lanzando Electron con `--remote-debugging-port` y un cliente CDP, sin escribir la config real del usuario.
+- Commits por bloque lógico en `mejoras`; nunca push sin que el usuario lo pida.
+- Datos pesados (listas de ~700 mods, logs, colecciones de Steam): NO leerlos en el chat. Procesarlos con los scripts deterministas de `C:\Proyectos\mi-sistema` (salida JSON en `data/out/`) y leer solo el resumen.
+- Ordenador: el núcleo es el paquete `kenshi-sorter` (`file:../kenshi-sorter`, ESM) usado vía `lib/ordenador.js`. Ver memoria `beep-plan-ordenador`.
+
+## Pendientes (rama `ui-ordenador-wip`; detenerse al final de cada bloque para revisión)
+
+Reglas: nunca escribir mods.cfg sin confirmación; no hacer push; no pasar nada a `mejoras` todavía; todas las pruebas en verde al cerrar cada bloque; rutas `/c/...` en bash y `C:\...` con `;` en comandos para PowerShell.
+
+### Bloque A — pendientes de la sesión anterior
+1. Guardar CLAUDE.md en git.
+2. `npm run build`: comprobar que el paquete incluye kenshi-sorter y que el panel Ordenador funciona compilado; corregir si no.
+3. Borrar el ordenador antiguo `lib/sorter/` (+ `tools/sorter/`) y sus pruebas.
+4. Los 9 idiomas restantes del panel Ordenador: pendiente (inglés como respaldo).
+
+### Bloque B — clasificador que entiende los mods solo
+1. Firmas por sección en secciones.json: campos que edita + archivos que trae (p. ej. wages/money → Economía: dinero; stock/listas de tienda → Economía: tiendas; animales/esqueletos → Animales; facciones con escuadrones → Facciones). Basadas en campos reales de gamedata.base y de los mods instalados.
+2. Explicación en lenguaje claro ("Cambia el dinero de 12 comerciantes → Economía (dinero)").
+3. Overhauls detectados por amplitud (muchos objetos de muchos tipos); anclajes por nombre solo de respaldo.
+4. Fallos: una sección con más puntos no puede perder por la suma de su macrosección; las palabras del título no superan a la evidencia de campos/registros.
+5. Confianza baja sin conflictos reales → colocado solo, marcado "colocado automáticamente"; pedir confirmación solo si además hay conflictos reales (sin intencionales ni probablemente intencionales).
+6. Aprender de overrides.json: clasificar mods parecidos (campos, tipos de registro, tags, palabras).
+7. Con internet, leer y cachear la descripción del Workshop; sin internet todo sigue funcionando.
+8. Mantener "Tus decisiones" + botón "Exportar mis decisiones" (decisiones, IDs, sugerencia de BEEP).
+Prueba: desactivar temporalmente las decisiones (sin borrarlas) y mostrar dónde coloca los 31 mods con explicación (sobre todo KillerRobot, Blood Spiders Horror, Wandering Medics y los tres "shops have more") y cuántos quedan "por confirmar".
+
+### Bloque C — rediseño de la interfaz (con la skill Impeccable)
+1. Usar Impeccable (u otra skill de diseño de UI).
+2. Pantalla principal: solo Ordenar, Guardar orden y Jugar visibles; el resto en menús/panel de herramientas. Mejor forma de mostrar las categorías vacías.
+3. Panel Ordenador: animación al reordenar, vista antes/después, arrastrar y soltar para crear decisiones, mapa interactivo de conflictos, paleta Ctrl+K, modo simple/experto, "Por qué va aquí" con la frase del bloque B.
+4. Identidad: oscuro sobrio carbón/pizarra (sin negro puro ni neón), color con significado (ámbar avisos/decisiones, terracota suave críticos, verde salvia resuelto), monoespaciada para archivos e IDs. Moderno, sin aspecto genérico de IA.
+5. Mostrar propuesta (mockup/capturas) para aprobar ANTES de programar.
