@@ -83,6 +83,7 @@
   "category.changeColor": "Changer la couleur",
   "category.delete": "Supprimer la catégorie",
   "category.moveTo": "Déplacer vers la catégorie :",
+  "category.uncategorized": "Non classés",
   "context.filterCategories": "Filtrer les catégories…",
   "column.resizeHint": "Glisser pour redimensionner · double-clic pour largeur automatique",
   "category.newTitle": "Nouvelle catégorie",
@@ -269,6 +270,7 @@
   "status.aiApplied": "Ordre IA appliqué : {matched} mods triés avec succès !",
   "status.aiAppliedPartial": "{matched} mods appliqués. {missing} nom(s) de fichier introuvable(s), {categories} nom(s) de catégorie non reconnu(s) (voir la console pour les détails).",
   "status.depWarning": "Attention : {count} problèmes de dépendances sur {mods} mods — cliquez sur les mods surlignés en rouge pour plus de détails.",
+  "status.depWrongOrder": "Chargés avant un mod requis : {count}.",
 
   "detect.searching": "Recherche...",
   "detect.found": "Installation de Kenshi trouvée ! ({source})",

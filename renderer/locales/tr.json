@@ -83,6 +83,7 @@
   "category.changeColor": "Renk Değiştir",
   "category.delete": "Kategoriyi Sil",
   "category.moveTo": "Kategoriye taşı:",
+  "category.uncategorized": "Kategorisiz",
   "context.filterCategories": "Kategorileri filtrele…",
   "column.resizeHint": "Boyutlandırmak için sürükleyin · otomatik genişlik için çift tıklayın",
   "category.newTitle": "Yeni Kategori",
@@ -269,6 +270,7 @@
   "status.aiApplied": "Yapay zeka sıralaması uygulandı: {matched} mod başarıyla sıralandı!",
   "status.aiAppliedPartial": "{matched} mod uygulandı. {missing} dosya adı bulunamadı, {categories} kategori adı tanınmadı (ayrıntılar için konsola bakın).",
   "status.depWarning": "Uyarı: {mods} modda {count} bağımlılık sorunu — ayrıntılar için kırmızı ile vurgulanan modlara tıklayın.",
+  "status.depWrongOrder": "{count} tanesi ihtiyaç duyduğu bir moddan önce yükleniyor.",
 
   "detect.searching": "Aranıyor...",
   "detect.found": "Kenshi kurulumu bulundu! ({source})",

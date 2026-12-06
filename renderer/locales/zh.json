@@ -83,6 +83,7 @@
   "category.changeColor": "更改颜色",
   "category.delete": "删除分类",
   "category.moveTo": "移动到分类：",
+  "category.uncategorized": "未分类",
   "context.filterCategories": "筛选分类…",
   "column.resizeHint": "拖动调整宽度 · 双击恢复自动宽度",
   "category.newTitle": "新分类",
@@ -334,6 +335,7 @@
   "status.aiApplied": "AI 顺序已应用：{matched} 个模组排序成功！",
   "status.aiAppliedPartial": "已应用 {matched} 个模组。{missing} 个文件名未找到，{categories} 个类别名未识别（详情见控制台）。",
   "status.depWarning": "警告：{mods} 个模组中有 {count} 个依赖问题——点击红色高亮的模组查看详情。",
+  "status.depWrongOrder": "其中 {count} 个在所需模组之前加载。",
 
   "detect.searching": "正在搜索...",
   "detect.found": "已找到 Kenshi 安装！（{source}）",

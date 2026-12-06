@@ -83,6 +83,7 @@
   "category.changeColor": "Farbe ändern",
   "category.delete": "Kategorie löschen",
   "category.moveTo": "In Kategorie verschieben:",
+  "category.uncategorized": "Unkategorisiert",
   "context.filterCategories": "Kategorien filtern…",
   "column.resizeHint": "Ziehen zum Ändern der Breite · Doppelklick für automatische Breite",
   "category.newTitle": "Neue Kategorie",
@@ -334,6 +335,7 @@
   "status.aiApplied": "KI-Reihenfolge angewendet: {matched} Mods erfolgreich sortiert!",
   "status.aiAppliedPartial": "{matched} Mods angewendet. {missing} Dateiname(n) nicht gefunden, {categories} Kategoriename(n) nicht erkannt (Details in der Konsole).",
   "status.depWarning": "Warnung: {count} Abhängigkeitsprobleme bei {mods} Mods — klicke auf rot markierte Mods für Details.",
+  "status.depWrongOrder": "Laden vor einem benötigten Mod: {count}.",
 
   "detect.searching": "Suche läuft...",
   "detect.found": "Kenshi-Installation gefunden! ({source})",

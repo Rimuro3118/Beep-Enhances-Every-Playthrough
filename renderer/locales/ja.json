@@ -83,6 +83,7 @@
   "category.changeColor": "色を変更",
   "category.delete": "カテゴリを削除",
   "category.moveTo": "カテゴリに移動:",
+  "category.uncategorized": "未分類",
   "context.filterCategories": "カテゴリを絞り込む…",
   "column.resizeHint": "ドラッグで幅を変更 · ダブルクリックで自動幅",
   "category.newTitle": "新しいカテゴリ",
@@ -269,6 +270,7 @@
   "status.aiApplied": "AI の順序を適用: {matched} 個の Mod を正常に並べ替えました！",
   "status.aiAppliedPartial": "{matched} 個の Mod を適用しました。{missing} 個のファイル名が見つからず、{categories} 個のカテゴリ名を認識できませんでした (詳細はコンソールを参照)。",
   "status.depWarning": "警告: {mods} 個の Mod で {count} 件の依存関係の問題 — 赤くハイライトされた Mod をクリックして詳細を確認してください。",
+  "status.depWrongOrder": "うち {count} 件は必要な Mod より先にロードされます。",
 
   "detect.searching": "検索中...",
   "detect.found": "Kenshi のインストールを検出しました！（{source}）",

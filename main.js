@@ -253,7 +253,9 @@ ipcMain.handle('launch-game', (_event, gamePath) => {
 });
 
 // Launch FCS
-ipcMain.handle('launch-fcs', (_event, gamePath) => {
+const KENSHI_STEAM_APP_ID = '233860';
+
+ipcMain.handle('launch-fcs', async (_event, gamePath) => {
   const fs = require('fs');
   const { spawn } = require('child_process');
 
@@ -268,32 +270,36 @@ ipcMain.handle('launch-fcs', (_event, gamePath) => {
     return { success: false, error: 'Could not find the FCS executable (forgotten construction set.exe or FCS_gog.exe) in ' + gamePath };
   }
 
+  // Resolves true once the process started, false if the command is missing (ENOENT etc.).
+  const trySpawn = (cmd, args) => new Promise((resolve) => {
+    let child;
+    try {
+      child = spawn(cmd, args, { detached: true, cwd: gamePath, stdio: 'ignore' });
+    } catch {
+      resolve(false);
+      return;
+    }
+    child.once('error', () => resolve(false));
+    child.once('spawn', () => { child.unref(); resolve(true); });
+  });
+
   if (process.platform === 'linux') {
-    const { exec } = require('child_process');
-    // Try Steam launch first (FCS app ID 285220), fall back to Wine
-    exec(`xdg-open "steam://rungameid/285220"`, { timeout: 5000 }, (err) => {
-      if (err) {
-        spawn('wine', [fcsPath], { detached: true, cwd: gamePath, stdio: 'ignore' }).unref();
-      }
-    });
-  } else {
-    spawn(fcsPath, [], { detached: true, cwd: gamePath, stdio: 'ignore' }).unref();
+    // #5: "steam://rungameid/285220" fails with "invalid launch configuration" (FCS is not a
+    // separate Steam app). Run the .exe inside Kenshi's Proton prefix instead, then plain Wine.
+    // Arguments go straight to execve (no shell), so paths with spaces/quotes are safe.
+    if (await trySpawn('protontricks-launch', ['--appid', KENSHI_STEAM_APP_ID, fcsPath])) return { success: true };
+    if (await trySpawn('wine', [fcsPath])) return { success: true };
+    return { success: false, error: 'Could not launch FCS: install protontricks (for Steam/Proton) or Wine.' };
   }
-  return { success: true };
+  if (await trySpawn(fcsPath, [])) return { success: true };
+  return { success: false, error: 'Could not start ' + fcsPath };
 });
 
 // Open the game's local Mods folder in the file explorer
 ipcMain.handle('open-mods-folder', async (_event, gamePath) => {
   const fs = require('fs');
-  // Kenshi's folder is "mods" (lowercase); resolve case-insensitively so it works on Linux too
-  let modsDir = path.join(gamePath, 'Mods');
-  if (!fs.existsSync(modsDir)) {
-    try {
-      const match = fs.readdirSync(gamePath, { withFileTypes: true })
-        .find((e) => e.isDirectory() && e.name.toLowerCase() === 'mods');
-      if (match) modsDir = path.join(gamePath, match.name);
-    } catch { /* gamePath missing or unreadable */ }
-  }
+  // Kenshi's folder is "mods" (lowercase); resolved case-insensitively so it works on Linux too
+  const modsDir = modDiscovery.gameModsDir(gamePath);
   if (!fs.existsSync(modsDir)) {
     return { success: false, error: 'Mods folder not found in ' + gamePath };
   }
@@ -376,8 +382,9 @@ function getModLinkName(modFilename) {
 ipcMain.handle('check-mod-links', (_event, { gamePath, steamMods }) => {
   const fs = require('fs');
   const linkedMods = [];
+  const modsDir = modDiscovery.gameModsDir(gamePath);
   for (const mod of steamMods) {
-    const linkPath = path.join(gamePath, 'Mods', getModLinkName(mod.filename));
+    const linkPath = path.join(modsDir, getModLinkName(mod.filename));
     try {
       if (fs.lstatSync(linkPath).isSymbolicLink()) {
         linkedMods.push(mod.filename);
@@ -391,7 +398,9 @@ ipcMain.handle('check-mod-links', (_event, { gamePath, steamMods }) => {
 
 ipcMain.handle('create-mod-links', (_event, { gamePath, mods }) => {
   const fs = require('fs');
-  const modsDir = path.join(gamePath, 'Mods');
+  // #5: use the existing "mods" folder whatever its case (Linux is case-sensitive; creating a
+  // second "Mods" next to "mods" left the links where Kenshi never looks).
+  const modsDir = modDiscovery.gameModsDir(gamePath);
   if (!fs.existsSync(modsDir)) fs.mkdirSync(modsDir, { recursive: true });
 
   const created = [];
@@ -424,7 +433,7 @@ ipcMain.handle('create-mod-links', (_event, { gamePath, mods }) => {
 
 ipcMain.handle('remove-mod-links', (_event, { gamePath, mods }) => {
   const fs = require('fs');
-  const modsDir = path.join(gamePath, 'Mods');
+  const modsDir = modDiscovery.gameModsDir(gamePath);
   const removed = [];
   const skipped = [];
   const errors = [];

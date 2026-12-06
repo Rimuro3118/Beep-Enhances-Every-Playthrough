@@ -83,6 +83,7 @@
   "category.changeColor": "Изменить цвет",
   "category.delete": "Удалить категорию",
   "category.moveTo": "Переместить в категорию:",
+  "category.uncategorized": "Без категории",
   "context.filterCategories": "Фильтр категорий…",
   "column.resizeHint": "Перетащите, чтобы изменить ширину · двойной щелчок — автоширина",
   "category.newTitle": "Новая категория",
@@ -269,6 +270,7 @@
   "status.aiApplied": "Порядок ИИ применён: {matched} модов успешно отсортировано!",
   "status.aiAppliedPartial": "Применено модов: {matched}. Не найдено имён файлов: {missing}, не распознано названий категорий: {categories} (подробности в консоли).",
   "status.depWarning": "Внимание: {count} проблем с зависимостями у {mods} модов — нажмите на моды, выделенные красным, для подробностей.",
+  "status.depWrongOrder": "{count} загружаются раньше нужного им мода.",
 
   "detect.searching": "Поиск...",
   "detect.found": "Установка Kenshi найдена! ({source})",

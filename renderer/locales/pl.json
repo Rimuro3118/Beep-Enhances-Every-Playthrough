@@ -83,6 +83,7 @@
   "category.changeColor": "Zmień kolor",
   "category.delete": "Usuń kategorię",
   "category.moveTo": "Przenieś do kategorii:",
+  "category.uncategorized": "Nieskategoryzowane",
   "context.filterCategories": "Filtruj kategorie…",
   "column.resizeHint": "Przeciągnij, aby zmienić szerokość · dwuklik: szerokość automatyczna",
   "category.newTitle": "Nowa kategoria",
@@ -269,6 +270,7 @@
   "status.aiApplied": "Kolejność AI zastosowana: {matched} modów posortowanych pomyślnie!",
   "status.aiAppliedPartial": "Zastosowano {matched} modów. Nie znaleziono {missing} nazw plików, nie rozpoznano {categories} nazw kategorii (szczegóły w konsoli).",
   "status.depWarning": "Uwaga: {count} problemów z zależnościami wśród {mods} modów — kliknij mody podświetlone na czerwono, aby zobaczyć szczegóły.",
+  "status.depWrongOrder": "{count} ładuje się przed modem, którego potrzebuje.",
 
   "detect.searching": "Wyszukiwanie...",
   "detect.found": "Znaleziono instalację Kenshi! ({source})",

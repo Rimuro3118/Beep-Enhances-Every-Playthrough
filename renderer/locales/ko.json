@@ -83,6 +83,7 @@
   "category.changeColor": "색상 변경",
   "category.delete": "카테고리 삭제",
   "category.moveTo": "카테고리로 이동:",
+  "category.uncategorized": "미분류",
   "context.filterCategories": "카테고리 필터…",
   "column.resizeHint": "드래그하여 너비 조절 · 더블클릭하면 자동 너비",
   "category.newTitle": "새 카테고리",
@@ -269,6 +270,7 @@
   "status.aiApplied": "AI 순서 적용 완료: {matched}개 모드가 성공적으로 정렬되었습니다!",
   "status.aiAppliedPartial": "모드 {matched}개를 적용했습니다. 파일 이름 {missing}개를 찾지 못했고, 카테고리 이름 {categories}개를 인식하지 못했습니다 (자세한 내용은 콘솔 참조).",
   "status.depWarning": "경고: {mods}개 모드에서 {count}개의 종속성 문제 발견 — 빨간색으로 강조된 모드를 클릭하여 상세 정보를 확인하세요.",
+  "status.depWrongOrder": "그중 {count}개는 필요한 모드보다 먼저 로드됩니다.",
 
   "detect.searching": "검색 중...",
   "detect.found": "Kenshi 설치를 찾았습니다! ({source})",

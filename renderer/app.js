@@ -23,20 +23,15 @@ let linkedMods = new Set(); // steam mods with active symlinks in game folder
 
 const UNCATEGORIZED = 'uncategorized';
 
-// Check if a dependency is satisfied — uses case-insensitive substring matching
-// (same approach as Kenshi Mod Manager). Dep "Hats" matches filename "Hats.mod".
-// Only active mods count as satisfying a dependency.
+// Dependency lookups — exact name match (see renderer/deps.js). Dep "Hats" matches
+// "Hats.mod" but no longer "Better Hats.mod". Only active mods satisfy a dependency.
 function isDepInstalled(dep, activeOnly = true) {
-  const depLower = dep.toLowerCase();
-  return mods.some((m) => {
-    if (activeOnly && !m.active) return false;
-    return m.filename.toLowerCase().includes(depLower);
-  });
+  const depMod = BeepDeps.findDependency(mods, dep);
+  return !!depMod && (!activeOnly || depMod.active);
 }
 
 function findDepMod(dep) {
-  const depLower = dep.toLowerCase();
-  return mods.find((m) => m.filename.toLowerCase().includes(depLower));
+  return BeepDeps.findDependency(mods, dep);
 }
 
 // ===== Modal Prompt (replaces window.prompt) =====
@@ -1686,21 +1681,16 @@ function setStatus(msg, type) {
 }
 
 function updateDepStatus() {
-  let depProblems = 0;
-  const problemMods = new Set();
-  for (const mod of mods) {
-    if (!mod.active) continue;
-    const deps = (mod.dependencies || []).concat(mod.references || []);
-    for (const dep of deps) {
-      const depMod = findDepMod(dep);
-      if (!depMod || !depMod.active) {
-        depProblems++;
-        problemMods.add(mod.displayName);
-      }
-    }
-  }
-  if (depProblems > 0) {
-    setStatus(t('status.depWarning', { count: depProblems, mods: problemMods.size }), 'error');
+  // Same checks as the red card highlight, including "loads before its dependency".
+  const order = {};
+  computeLoadOrder().forEach((filename, i) => { order[filename] = i + 1; });
+  const problems = BeepDeps.checkDependencies(mods, order);
+  const problemMods = new Set(problems.map((p) => p.mod.filename));
+  const wrongOrder = problems.filter((p) => p.kind === 'order').length;
+  if (problems.length > 0) {
+    let msg = t('status.depWarning', { count: problems.length, mods: problemMods.size });
+    if (wrongOrder > 0) msg += ' ' + t('status.depWrongOrder', { count: wrongOrder });
+    setStatus(msg, 'error');
   } else {
     setStatus(t('status.ready'));
   }
@@ -1817,7 +1807,7 @@ function renderColumns() {
   columnsContainer.innerHTML = '';
 
   const sorted = [...categories].sort((a, b) => a.order - b.order);
-  const allCats = [...sorted, { id: UNCATEGORIZED, name: 'Uncategorized', color: '#555' }];
+  const allCats = [...sorted, { id: UNCATEGORIZED, name: t('category.uncategorized'), color: '#555' }];
 
   // Pre-compute global load order numbers for active mods
   const globalOrder = {};
@@ -2697,7 +2687,7 @@ function showModContextMenu(x, y, mod) {
   }
 
   const allCats = [...categories].sort((a, b) => a.order - b.order);
-  allCats.push({ id: UNCATEGORIZED, name: 'Uncategorized', color: '#555' });
+  allCats.push({ id: UNCATEGORIZED, name: t('category.uncategorized'), color: '#555' });
 
   for (const cat of allCats) {
     // For single mod, skip current category
