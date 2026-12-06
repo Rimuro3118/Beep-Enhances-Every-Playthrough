@@ -1,9 +1,11 @@
-// ===== Load-order sorter panel =====
-// Shows the proposed order as a family tree (parent -> patch -> sub-patch), the warnings and
-// the field conflicts. Analysis only reads files; mods.cfg is written solely after the user
-// confirms, through the same save path as the main window (mods.cfg.bak + history).
-// Uses globals from app.js: t, config, mods, categories, modCategories, modOrders,
-// UNCATEGORIZED, syncModCategories, persistConfig, renderColumns, computeLoadOrder, setStatus.
+// ===== Load-order sorter panel (kenshi-sorter core) =====
+// Shows the proposed order as a family tree (parent -> patch -> sub-patch) with the reason for
+// every move, the warnings, the field conflicts and the user's decisions (overrides). The
+// analysis only reads files. mods.cfg is written only after the user confirms, by the core, with
+// the confirmation code of the preview on screen (it refuses if mods.cfg changed or Kenshi is
+// open) and a timestamped backup next to mods.cfg.
+// Uses globals from app.js: t, config, mods, categories, modCategories, modOrders, UNCATEGORIZED,
+// syncModCategories, persistConfig, renderColumns, computeLoadOrder, setStatus, loadMods.
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -17,10 +19,11 @@
   const acciones = $('ord-acciones');
 
   let informe = null;
-  let seleccion = null; // filename
+  let seleccion = null; // archivo
   let ocupado = false;
-  let pendiente = null; // { lista, texto, origen }
-  let quitarProgreso = null;
+  let pendiente = null; // { tipo: 'aplicar'|'restaurar', respaldo? }
+  let filtroConflictos = 'todos';
+  let verFueraSemaforo = false;
 
   lista.setAttribute('aria-label', t('ordenador.titulo'));
 
@@ -36,20 +39,34 @@
     if (titulo) c.title = titulo;
     return c;
   }
-  function tagSeccion(codigo) {
-    return el('span', 'section-tag', codigo || '–');
+  function tagSeccion(codigo, dudosa) {
+    const s = el('span', `section-tag${dudosa ? ' section-tag-dudosa' : ''}`, codigo || '–');
+    if (dudosa) s.title = t('ordenador.seccionSugerida', { seccion: codigo });
+    return s;
   }
-  const ajustesParches = () => document.querySelector('input[name="ord-parches"]:checked').value;
+  function boton(texto, clase, accion) {
+    const b = el('button', `btn btn-sm${clase ? ` ${clase}` : ''}`, texto);
+    b.type = 'button';
+    b.addEventListener('click', accion);
+    return b;
+  }
+  const nombreSeccion = (codigo) => {
+    const s = informe && informe.secciones.find((x) => x.codigo === codigo);
+    return s ? s.nombre : '';
+  };
+  const filaDe = (archivo) => informe && informe.detalle.find((d) => d.archivo === archivo);
+  const ponerEstado = (texto, tono) => {
+    estado.className = `ord-estado${tono ? ` ord-estado-${tono}` : ''}`;
+    estado.textContent = texto;
+  };
 
   // ---------- open / close ----------
-  async function abrir() {
+  function abrir() {
     panel.classList.remove('hidden');
     document.body.classList.add('ordenador-abierto');
     const guardado = config && config.ordenador;
     if (guardado) {
-      const radio = document.querySelector(`input[name="ord-parches"][value="${guardado.parches}"]`);
-      if (radio) radio.checked = true;
-      $('ord-todos').checked = !!guardado.todos;
+      $('ord-juntos').checked = !!guardado.juntos;
       $('ord-guias').checked = guardado.usarGuias !== false;
     }
     cargarRespaldos();
@@ -71,122 +88,159 @@
     btnAnalizar.disabled = true;
     btnAplicar.disabled = true;
     ocultarConfirmacion();
-    estado.className = 'ord-estado';
-    estado.textContent = t('ordenador.analizando');
+    ponerEstado(t('ordenador.analizando'));
     lista.setAttribute('aria-busy', 'true');
     panel.classList.add('ord-cargando');
-
-    const opciones = { parches: ajustesParches(), todos: $('ord-todos').checked, usarGuias: $('ord-guias').checked };
-    config.ordenador = opciones;
+    config.ordenador = { juntos: $('ord-juntos').checked, usarGuias: $('ord-guias').checked };
     persistConfig();
-
-    if (typeof window.api.onWorkerProgress === 'function') {
-      quitarProgreso = window.api.onWorkerProgress((m) => {
-        if (m && m.phase === 'ordenador-leer') estado.textContent = t('ordenador.leyendo', { done: m.done, total: m.total });
-      });
-    }
     try {
-      informe = await window.api.ordenadorAnalizar({ gamePath: config.gamePath, steamModsPath: config.steamModsPath, ...opciones });
-      if (!informe.filas.some((f) => f.filename === seleccion)) seleccion = informe.filas[0] ? informe.filas[0].filename : null;
+      informe = await window.api.ordenadorAnalizar({ gamePath: config.gamePath, steamModsPath: config.steamModsPath, usarGuias: $('ord-guias').checked });
+      if (!filaDe(seleccion)) seleccion = informe.detalle[0] ? informe.detalle[0].archivo : null;
       pintar();
-      const cambios = informe.filas.filter((f) => f.posicion !== f.antes).length;
-      estado.textContent = t('ordenador.listo', { total: informe.total, cambios });
+      ponerEstado(t('ordenador.listo', { total: informe.detalle.length, cambios: informe.diff.movidos.length, ms: informe.ms }));
     } catch (err) {
       informe = null;
       pintar();
-      estado.className = 'ord-estado ord-estado-error';
-      estado.textContent = t('ordenador.errorAnalisis', { error: err.message || String(err) });
+      ponerEstado(t('ordenador.errorAnalisis', { error: limpiarError(err) }), 'error');
     } finally {
-      if (quitarProgreso) quitarProgreso();
-      quitarProgreso = null;
       ocupado = false;
       btnAnalizar.disabled = false;
       lista.removeAttribute('aria-busy');
       panel.classList.remove('ord-cargando');
     }
   }
+  const limpiarError = (err) => String((err && err.message) || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
-  // ---------- rendering ----------
-  function marcasDe(f) {
-    const criticos = new Set();
-    const avisos = new Set();
-    for (const a of informe.avisos) {
-      if (!a.mods || !a.mods.includes(f.filename)) continue;
-      if (a.nivel === 'critico') criticos.add(a.tipo);
-      else if (a.nivel === 'aviso') avisos.add(a.tipo);
-    }
-    const falta = informe.faltantes.filter((x) => x.mod === f.filename);
+  // ---------- list (family tree) ----------
+  const avisosDe = (archivo) => (informe ? informe.avisos.filter((a) => a.mods && a.mods.includes(archivo)) : []);
+
+  function marcasDe(d) {
     const out = [];
-    if (falta.length) out.push(chip(t('ordenador.marcaFaltaRequisito'), 'crit', falta.map((x) => x.requiere).join(', ')));
-    else if (criticos.size) out.push(chip(t('ordenador.marcaCritico'), 'crit'));
-    if (f.ocultasFaltantes && f.ocultasFaltantes.length) out.push(chip(t('ordenador.marcaObjetosAusentes'), 'warn', f.ocultasFaltantes.join(', ')));
-    if (f.override) out.push(chip(t('ordenador.marcaOverride'), 'warn'));
-    else if (avisos.size) out.push(chip(t('ordenador.marcaAviso'), 'warn'));
-    if (f.revisar && !f.override) out.push(chip(t('ordenador.marcaRevisar'), 'warn', t('ordenador.revisarTooltip')));
-    if (f.anclado) out.push(chip(t('ordenador.marcaAnclado'), 'neutro'));
-    if (!f.activo) out.push(chip(t('ordenador.marcaInactivo'), 'tenue'));
+    const av = avisosDe(d.archivo);
+    const crit = av.filter((a) => a.nivel === 'critico');
+    if (crit.length) out.push(chip(crit.some((a) => a.tipo === 'padre-faltante') ? t('ordenador.marcaFaltaPadre') : t('ordenador.marcaCritico'), 'crit', crit.map((a) => a.texto).join('\n')));
+    if (d.override) out.push(chip(t('ordenador.marcaOverride'), 'warn', t('ordenador.marcaOverrideAyuda')));
+    if (d.seccionSugerida && !d.override) out.push(chip(t('ordenador.marcaConfirmar'), 'warn', t('ordenador.marcaConfirmarAyuda', { seccion: d.seccionSugerida })));
+    else if (av.some((a) => a.nivel === 'aviso')) out.push(chip(t('ordenador.marcaAviso'), 'warn', av.filter((a) => a.nivel === 'aviso').map((a) => a.texto).join('\n')));
+    if (d.revisar && !d.seccionSugerida) out.push(chip(t('ordenador.marcaRevisar'), 'warn', t('ordenador.revisarAyuda')));
+    if (d.cambiadoDesdeUltimoAnalisis) out.push(chip(t('ordenador.marcaCambiado'), 'neutro', t('ordenador.marcaCambiadoAyuda')));
     return out;
   }
 
-  function delta(f) {
-    const d = f.antes - f.posicion;
-    if (!f.antes || d === 0) return el('span', 'ord-delta ord-delta-igual', '·');
-    const s = el('span', 'ord-delta', `${d > 0 ? '↑' : '↓'}${Math.abs(d)}`);
-    s.title = t('ordenador.antesEn', { n: f.antes });
+  function delta(d) {
+    if (!d.antes) return el('span', 'ord-delta ord-delta-nuevo', t('ordenador.nuevo'));
+    const n = d.antes - d.posicion;
+    if (n === 0) return el('span', 'ord-delta ord-delta-igual', String(d.antes));
+    const s = el('span', 'ord-delta ord-delta-movido', String(d.antes));
+    s.title = t(n > 0 ? 'ordenador.subio' : 'ordenador.bajo', { n: Math.abs(n), antes: d.antes });
     return s;
+  }
+
+  /** Vertical guides of the tree: one column per level; elbow on the row's own level. */
+  function guias(filas, i) {
+    const nivel = filas[i].nivel || 0;
+    const caja = el('span', 'ord-guias');
+    caja.setAttribute('aria-hidden', 'true');
+    const sigueEn = (d) => {
+      for (let j = i + 1; j < filas.length; j++) {
+        const n = filas[j].nivel || 0;
+        if (n < d) return false;
+        if (n === d) return true;
+      }
+      return false;
+    };
+    for (let d = 1; d <= nivel; d++) {
+      const g = el('span', 'ord-guia');
+      if (d < nivel) g.classList.add(sigueEn(d) ? 'ord-guia-linea' : 'ord-guia-vacia');
+      else g.classList.add(sigueEn(d) ? 'ord-guia-rama' : 'ord-guia-fin');
+      caja.append(g);
+    }
+    return caja;
+  }
+
+  const macroDe = (d) => String(d.seccion || d.seccionSugerida || '').split('.')[0];
+
+  function filaLista(d, filas, i) {
+    const li = el('li', 'ord-fila');
+    li.setAttribute('role', 'option');
+    li.dataset.archivo = d.archivo;
+    li.setAttribute('aria-selected', String(d.archivo === seleccion));
+    if (d.antes && d.antes !== d.posicion) li.classList.add('ord-fila-movida');
+    li.append(el('span', 'ord-pos', String(d.posicion)), delta(d));
+    const arbol = el('span', 'ord-arbol');
+    if ((d.nivel || 0) > 0) arbol.append(guias(filas, i));
+    const codigo = d.seccion || d.seccionSugerida || d.seccionHeredada;
+    arbol.append(tagSeccion(codigo, !d.seccion && !!d.seccionSugerida));
+    const nombre = el('span', 'ord-nombre', d.archivo);
+    nombre.title = d.titulo && d.titulo !== d.archivo.replace(/\.mod$/i, '') ? `${d.titulo}\n${d.archivo}` : d.archivo;
+    arbol.append(nombre);
+    if (d.padre) arbol.title = t('ordenador.bajoPadre', { padre: d.padre });
+    li.append(arbol);
+    const marcas = el('span', 'ord-marcas');
+    marcas.append(...marcasDe(d));
+    li.append(marcas);
+    return li;
+  }
+
+  function cabeceraMacro(codigo, texto) {
+    const li = el('li', 'ord-grupo');
+    li.setAttribute('role', 'presentation');
+    li.append(tagSeccion(codigo), el('span', 'ord-grupo-nombre', texto));
+    return li;
   }
 
   function pintarLista() {
     lista.textContent = '';
-    if (!informe || !informe.filas.length) {
+    if (!informe || !informe.detalle.length) {
       vacio.classList.remove('hidden');
       return;
     }
     vacio.classList.add('hidden');
     const frag = document.createDocumentFragment();
-    informe.filas.forEach((f, i) => {
-      const li = el('li', 'ord-fila');
-      li.setAttribute('role', 'option');
-      li.dataset.filename = f.filename;
-      li.setAttribute('aria-selected', String(f.filename === seleccion));
-      if (f.esSeparador) li.classList.add('ord-separador');
-      const siguiente = informe.filas[i + 1];
-      const ultimoHijo = !siguiente || (siguiente.nivel || 0) < (f.nivel || 0);
-
-      li.append(el('span', 'ord-pos', String(f.posicion)), delta(f));
-      const arbol = el('span', 'ord-arbol');
-      const nivel = f.nivel || 0;
-      if (nivel > 0) {
-        const guias = el('span', `ord-guias${ultimoHijo ? ' ord-guias-fin' : ''}`);
-        guias.style.setProperty('--nivel', String(nivel));
-        arbol.append(guias);
+    const todas = informe.detalle;
+    const juntos = $('ord-juntos').checked;
+    // "Together in [9]" is only a view: the real positions (and mods.cfg) do not change.
+    const esHijo = (d) => (d.nivel || 0) > 0;
+    const principales = juntos ? todas.filter((d) => !esHijo(d)) : todas;
+    let macro = null;
+    principales.forEach((d, i) => {
+      // A low-confidence mod stays where it is: it does not open a section of its own.
+      if (!esHijo(d) && d.seccion) {
+        const m = macroDe(d);
+        if (m && m !== macro) {
+          macro = m;
+          frag.append(cabeceraMacro(m, nombreSeccion(m)));
+        }
       }
-      arbol.append(tagSeccion(f.seccion));
-      const nombre = el('span', 'ord-nombre', f.filename);
-      nombre.title = f.titulo && f.titulo !== f.filename.replace(/\.mod$/i, '') ? `${f.titulo}\n${f.filename}` : f.filename;
-      arbol.append(nombre);
-      if (f.padre) arbol.title = t('ordenador.bajoPadre', { padre: f.padre });
-      li.append(arbol);
-      const marcas = el('span', 'ord-marcas');
-      marcas.append(...marcasDe(f));
-      li.append(marcas);
-      frag.append(li);
+      frag.append(filaLista(d, principales, i));
     });
+    if (juntos) {
+      const hijos = todas.filter(esHijo).map((d) => ({ ...d, nivel: 0 }));
+      if (hijos.length) {
+        frag.append(cabeceraMacro('9', t('ordenador.vistaJuntos')));
+        hijos.forEach((d, i) => frag.append(filaLista(d, hijos, i)));
+      }
+    }
     lista.append(frag);
   }
 
+  // ---------- side panel: the selected mod ----------
   function pintarMod() {
     const cont = $('ord-panel-mod');
     cont.textContent = '';
-    const f = informe && informe.filas.find((x) => x.filename === seleccion);
-    if (!f) {
+    const d = filaDe(seleccion);
+    if (!d) {
       cont.append(el('p', 'ord-nota', t('ordenador.eligeMod')));
       return;
     }
+    cont.append(el('h3', 'ord-mod-nombre', d.archivo));
+    if (d.titulo && d.titulo !== d.archivo.replace(/\.mod$/i, '')) cont.append(el('p', 'ord-mod-titulo', d.titulo));
+
     const cab = el('div', 'ord-mod-cabecera');
-    cab.append(tagSeccion(f.seccion), el('span', 'ord-mod-seccion', f.seccionNombre || ''));
-    cont.append(el('h3', 'ord-mod-nombre', f.filename));
-    if (f.titulo && f.titulo !== f.filename.replace(/\.mod$/i, '')) cont.append(el('p', 'ord-mod-titulo', f.titulo));
+    const codigo = d.seccion || d.seccionSugerida || d.seccionHeredada;
+    cab.append(tagSeccion(codigo, !d.seccion && !!d.seccionSugerida), el('span', 'ord-mod-seccion', nombreSeccion(codigo)));
+    if (!d.seccion && d.seccionSugerida) cab.append(chip(t('ordenador.sinConfirmar'), 'warn'));
+    else if (d.seccionHeredada && !d.seccion) cab.append(chip(t('ordenador.heredada'), 'neutro', t('ordenador.heredadaAyuda')));
     cont.append(cab);
 
     const datos = el('dl', 'ord-datos');
@@ -196,94 +250,106 @@
       datos.append(dd);
       return dd;
     };
-    fila(t('ordenador.posicion'), t('ordenador.posicionValor', { ahora: f.posicion, antes: f.antes || '–' }));
-    fila(t('ordenador.confianza'), t(`ordenador.confianza_${f.confianza}`));
-    if (f.porGuias) fila(t('ordenador.fuente'), t('ordenador.fuenteGuias'));
-    if (f.padre) fila(t('ordenador.padre'), f.padre, true);
-    if (f.parche) fila(t('ordenador.tipo'), t(`ordenador.hijo_${f.tipoHijo || 'integracion'}`));
-    if (f.workshopId) fila('Workshop', f.workshopId, true);
-    fila(t('ordenador.registros'), String(f.registros));
-    if (f.dependenciasOcultas && f.dependenciasOcultas.length) fila(t('ordenador.ocultas'), f.dependenciasOcultas.join(', '), true);
-    if (f.ocultasFaltantes && f.ocultasFaltantes.length) fila(t('ordenador.ausentes'), f.ocultasFaltantes.join(', '), true).classList.add('ord-texto-warn');
+    fila(t('ordenador.posicion'), d.antes ? t('ordenador.posicionValor', { ahora: d.posicion, antes: d.antes }) : t('ordenador.posicionNueva', { ahora: d.posicion }));
+    fila(t('ordenador.confianza'), t(`ordenador.confianza_${d.confianza || 'baja'}`));
+    if (d.padre) fila(t('ordenador.padre'), d.padre, true);
+    if (d.tipoHermano) fila(t('ordenador.tipo'), t(`ordenador.hermano_${d.tipoHermano}`));
+    if (d.workshopId) fila('Workshop', d.workshopId, true);
+    if (d.porGuias) fila(t('ordenador.fuente'), t('ordenador.fuenteGuias'));
     cont.append(datos);
 
     cont.append(el('h4', 'ord-subtitulo', t('ordenador.motivos')));
     const motivos = el('ul', 'ord-motivos');
-    for (const m of (f.motivos || []).slice(0, 8)) {
-      const li = el('li');
-      if (m.codigo) li.append(tagSeccion(m.codigo));
-      li.append(el('span', 'ord-motivo-fuente', m.fuente));
-      if (m.detalle) li.append(el('span', 'ord-motivo-detalle', m.detalle));
-      if (typeof m.puntos === 'number') li.append(el('span', 'ord-motivo-puntos', `+${Math.round(m.puntos * 10) / 10}`));
-      motivos.append(li);
-    }
+    for (const m of d.motivos || []) motivos.append(el('li', null, m));
     cont.append(motivos);
 
-    if (f.alternativas && f.alternativas.length) {
-      cont.append(el('h4', 'ord-subtitulo', t('ordenador.alternativas')));
-      const alt = el('p', 'ord-alternativas');
-      for (const a of f.alternativas.slice(0, 4)) {
-        const s = el('span', 'ord-alt');
-        s.append(tagSeccion(a.codigo || a.seccion), el('span', null, typeof a.puntos === 'number' ? ` ${Math.round(a.puntos * 10) / 10}` : ''));
-        alt.append(s);
+    // Top two options with their evidence: the confidence comes from the gap between them.
+    if (d.evidencia && d.evidencia.length) {
+      cont.append(el('h4', 'ord-subtitulo', t('ordenador.opciones')));
+      const ops = el('div', 'ord-opciones-sec');
+      for (const ev of d.evidencia.slice(0, 2)) {
+        const det = el('details', 'ord-evidencia');
+        const sum = el('summary');
+        sum.append(tagSeccion(ev.seccion), el('span', 'ord-ev-nombre', nombreSeccion(ev.seccion)), el('span', 'ord-ev-puntos', t('ordenador.puntos', { n: Math.round(ev.total * 100) / 100 })));
+        det.append(sum);
+        const ul = el('ul', 'ord-ev-lista');
+        for (const m of ev.motivos) ul.append(el('li', null, m));
+        det.append(ul);
+        ops.append(det);
       }
-      cont.append(alt);
+      cont.append(ops);
     }
 
-    cont.append(editorOverride(f));
+    cont.append(editorOverride(d));
   }
 
-  function editorOverride(f) {
-    const caja = el('div', 'ord-override');
-    caja.append(el('h4', 'ord-subtitulo', t('ordenador.override')));
-    caja.append(el('p', 'ord-nota', t('ordenador.overrideAyuda')));
+  async function cambiarOverride(d, cambio) {
+    try {
+      await window.api.ordenadorOverride(d.clave, cambio);
+      await analizar();
+    } catch (err) {
+      ponerEstado(limpiarError(err), 'error');
+    }
+  }
+
+  function editorOverride(d) {
+    const caja = el('section', 'ord-override');
+    caja.append(el('h4', 'ord-subtitulo', t('ordenador.decisiones')));
+    const actual = (informe.overrides.mods || {})[d.clave] || {};
+
+    if (d.seccionSugerida && !actual.seccion) {
+      const p = el('p', 'ord-nota ord-texto-warn', t('ordenador.confirmarAyuda', { seccion: d.seccionSugerida, nombre: nombreSeccion(d.seccionSugerida) }));
+      caja.append(p, boton(t('ordenador.confirmarSeccion', { seccion: d.seccionSugerida }), 'btn-primary', () => cambiarOverride(d, { seccion: d.seccionSugerida })));
+    }
 
     const filaSel = el('label', 'ord-campo');
     filaSel.append(el('span', null, t('ordenador.overrideSeccion')));
     const sel = el('select');
     sel.append(new Option(t('ordenador.automatica'), ''));
     for (const s of informe.secciones) sel.append(new Option(`${s.codigo}  ${s.nombre}`, s.codigo));
+    sel.value = actual.seccion || '';
+    sel.addEventListener('change', () => cambiarOverride(d, { seccion: sel.value || null }));
     filaSel.append(sel);
+    caja.append(filaSel);
 
-    const fijar = el('label', 'ord-check');
-    const cb = el('input');
-    cb.type = 'checkbox';
-    fijar.append(cb, el('span', null, ` ${t('ordenador.fijar')}`));
+    const filaDesp = el('label', 'ord-campo');
+    filaDesp.append(el('span', null, t('ordenador.cargarDespues')));
+    const selD = el('select');
+    selD.append(new Option(t('ordenador.eligeOtro'), ''));
+    for (const x of informe.detalle) if (x.archivo !== d.archivo && !(actual.despuesDe || []).includes(x.archivo)) selD.append(new Option(x.archivo, x.archivo));
+    selD.addEventListener('change', () => selD.value && cambiarOverride(d, { despuesDe: selD.value }));
+    filaDesp.append(selD);
+    caja.append(filaDesp);
+    for (const otro of actual.despuesDe || []) {
+      const r = el('div', 'ord-regla');
+      r.append(el('span', null, t('ordenador.despuesDe')), el('span', 'ord-mono', otro), boton(t('ordenador.quitar'), null, () => cambiarOverride(d, { quitarDespuesDe: otro })));
+      caja.append(r);
+    }
 
-    const botones = el('div', 'ord-override-botones');
-    const guardar = el('button', 'btn btn-sm', t('ordenador.guardarOverride'));
-    const quitar = el('button', 'btn btn-sm', t('ordenador.quitarOverride'));
-    botones.append(guardar, quitar);
-    caja.append(filaSel, fijar, botones);
+    const filaFijar = el('div', 'ord-regla');
+    if (actual.fijar) {
+      filaFijar.append(el('span', null, actual.fijadoBajo ? t('ordenador.fijadoBajo', { vecino: actual.fijadoBajo }) : t('ordenador.fijadoPrimero')));
+      filaFijar.append(boton(t('ordenador.soltar'), null, () => cambiarOverride(d, { fijar: false })));
+    } else {
+      filaFijar.append(boton(t('ordenador.fijar'), null, () => cambiarOverride(d, { fijar: true, archivo: d.archivo, ordenActual: informe.ordenActual })));
+      filaFijar.title = t('ordenador.fijarAyuda');
+    }
+    caja.append(filaFijar);
 
-    window.api.ordenadorOverrides().then((datos) => {
-      const actual = (datos.mods || {})[f.clave] || {};
-      sel.value = actual.seccion || '';
-      cb.checked = !!actual.fijar;
-      quitar.disabled = !Object.keys(actual).length;
-    });
-
-    guardar.addEventListener('click', async () => {
-      const cambio = {};
-      if (sel.value) cambio.seccion = sel.value;
-      if (cb.checked) cambio.fijar = true;
-      await window.api.ordenadorPonerOverride(f.clave, Object.keys(cambio).length ? cambio : null);
-      analizar();
-    });
-    quitar.addEventListener('click', async () => {
-      await window.api.ordenadorPonerOverride(f.clave, null);
-      analizar();
-    });
+    if (Object.keys(actual).length) caja.append(boton(t('ordenador.quitarTodo'), 'ord-btn-discreto', () => cambiarOverride(d, null)));
     return caja;
   }
 
+  // ---------- warnings ----------
   function pintarAvisos() {
     const cont = $('ord-panel-avisos');
     cont.textContent = '';
     const avisos = informe ? informe.avisos : [];
     const relevantes = avisos.filter((a) => a.nivel !== 'info');
-    $('ord-n-avisos').textContent = relevantes.length ? String(relevantes.length) : '';
-    $('ord-n-avisos').className = `ord-n${avisos.some((a) => a.nivel === 'critico') ? ' ord-n-crit' : relevantes.length ? ' ord-n-warn' : ''}`;
+    const n = $('ord-n-avisos');
+    n.textContent = relevantes.length ? String(relevantes.length) : '';
+    n.className = `ord-n${avisos.some((a) => a.nivel === 'critico') ? ' ord-n-crit' : relevantes.length ? ' ord-n-warn' : ''}`;
+    if (!informe) return;
     if (!avisos.length) {
       cont.append(el('p', 'ord-nota ord-texto-ok', t('ordenador.sinAvisos')));
       return;
@@ -293,73 +359,199 @@
     for (const a of [...avisos].sort((x, y) => orden[x.nivel] - orden[y.nivel])) {
       const li = el('li', `ord-aviso ord-aviso-${a.nivel}`);
       li.append(el('span', 'ord-aviso-nivel', t(`ordenador.nivel_${a.nivel}`)), el('span', 'ord-aviso-texto', a.texto));
-      if (a.mods && a.mods[0]) {
+      const destino = a.mods && a.mods.find((m) => filaDe(m));
+      if (destino) {
         li.tabIndex = 0;
-        li.addEventListener('click', () => seleccionar(a.mods[0], true));
+        li.classList.add('ord-enlazable');
+        li.addEventListener('click', () => seleccionar(destino, true));
+        li.addEventListener('keydown', (e) => e.key === 'Enter' && seleccionar(destino, true));
       }
+      ul.append(li);
+    }
+    cont.append(ul);
+    if (informe.descartadas.length) {
+      cont.append(el('h4', 'ord-subtitulo', t('ordenador.descartadas')));
+      const ud = el('ul', 'ord-motivos');
+      for (const x of informe.descartadas) ud.append(el('li', null, t('ordenador.descartada', { mod: x.mod, otro: x.despuesDe, motivo: x.motivo })));
+      cont.append(ud);
+    }
+  }
+
+  // ---------- field conflicts ----------
+  function pintarConflictos() {
+    const cont = $('ord-panel-conflictos');
+    cont.textContent = '';
+    const n = $('ord-n-conflictos');
+    if (!informe || !informe.conflictos) {
+      n.textContent = '';
+      return;
+    }
+    const c = informe.conflictos.propuesto;
+    const r = c.resumen;
+    const total = r.rojo + r.ambar + r.verde;
+    n.textContent = total ? String(total) : '';
+    n.className = `ord-n${r.rojo ? ' ord-n-crit' : r.ambar ? ' ord-n-warn' : ''}`;
+
+    if (!c.supuestos.verificado) {
+      const aviso = el('p', 'ord-supuestos');
+      aviso.append(el('strong', null, t('ordenador.noVerificado')), document.createTextNode(` ${t('ordenador.supuestosTexto')}`));
+      cont.append(aviso);
+    }
+
+    const res = el('div', 'ord-semaforo');
+    const celda = (clave, valor, tono, ayuda) => {
+      const b = el('button', `ord-semaforo-celda${filtroConflictos === clave ? ' activa' : ''}`);
+      b.type = 'button';
+      b.title = ayuda;
+      b.append(el('span', `ord-semaforo-n${valor ? ` ord-tono-${tono}` : ''}`, String(valor)), el('span', 'ord-semaforo-k', t(`ordenador.nivelConf_${clave}`)));
+      b.addEventListener('click', () => {
+        filtroConflictos = filtroConflictos === clave ? 'todos' : clave;
+        pintarConflictos();
+      });
+      return b;
+    };
+    res.append(
+      celda('rojo', r.rojo, 'crit', t('ordenador.rojoAyuda')),
+      celda('ambar', r.ambar, 'warn', t('ordenador.ambarAyuda')),
+      celda('verde', r.verde, 'ok', t('ordenador.verdeAyuda')),
+    );
+    cont.append(res);
+    const actual = informe.conflictos.actual;
+    cont.append(el('p', 'ord-nota', t('ordenador.conflictosComparar', { rojo: actual.rojo, ambar: actual.ambar, verde: actual.verde })));
+
+    const fuera = el('label', 'ord-check ord-fuera');
+    const cb = el('input');
+    cb.type = 'checkbox';
+    cb.checked = verFueraSemaforo;
+    cb.addEventListener('change', () => {
+      verFueraSemaforo = cb.checked;
+      pintarConflictos();
+    });
+    fuera.append(cb, el('span', null, ` ${t('ordenador.verFuera', { int: r.intencionales, prob: r.probablementeIntencionales })}`));
+    cont.append(fuera, el('p', 'ord-nota', t('ordenador.listasCompartidas', { n: r.listasCompartidas })));
+
+    if (c.pares.length) {
+      cont.append(el('h4', 'ord-subtitulo', t('ordenador.pares')));
+      const ul = el('ul', 'ord-pares');
+      for (const p of c.pares.slice(0, 12)) {
+        const li = el('li');
+        const nombres = el('span', 'ord-mono', `${p.a}  ·  ${p.b}`);
+        nombres.title = `${p.a}
+${p.b}`;
+        li.append(el('span', `ord-punto ord-punto-${p.nivel}`), nombres, el('span', 'ord-par-detalle', t('ordenador.parDetalle', { n: p.campos, gana: p.gana })));
+        ul.append(li);
+      }
+      cont.append(ul);
+    }
+
+    const filas = c.conflictos.filter((x) => {
+      const fueraSem = x.intencional || x.probablementeIntencional;
+      if (fueraSem && !verFueraSemaforo) return false;
+      return filtroConflictos === 'todos' || (x.nivel === filtroConflictos && !fueraSem);
+    });
+    if (!filas.length) {
+      cont.append(el('p', 'ord-nota ord-texto-ok', total ? t('ordenador.sinFiltrados') : t('ordenador.sinConflictos')));
+      return;
+    }
+    const ul = el('ul', 'ord-conflictos');
+    for (const x of filas.slice(0, 300)) {
+      const det = el('details', 'ord-conflicto');
+      const sum = el('summary');
+      const etiqueta = x.intencional ? t('ordenador.intencional') : x.probablementeIntencional ? t('ordenador.probable') : null;
+      sum.append(el('span', `ord-punto ord-punto-${etiqueta ? 'fuera' : x.nivel}`), el('span', 'ord-conf-objeto', `${x.objeto}`), el('span', 'ord-conf-campo ord-mono', x.campo));
+      if (etiqueta) sum.append(chip(etiqueta, 'neutro'));
+      det.append(sum);
+      const tabla = el('dl', 'ord-valores');
+      for (const v of x.valores) {
+        const gana = v.mod === x.gana;
+        tabla.append(el('dt', `ord-mono${gana ? ' ord-gana' : ''}`, v.mod));
+        const dd = el('dd', 'ord-mono', String(v.valor));
+        if (v.repiteVanilla) dd.append(chip(t('ordenador.vanilla'), 'neutro'));
+        if (gana) dd.append(chip(t('ordenador.gana'), 'ok'));
+        tabla.append(dd);
+      }
+      det.append(tabla, el('p', 'ord-nota', `${x.tipo} · ${x.id}${x.verificado ? '' : ` · ${t('ordenador.noVerificadoCorto')}`}`));
+      ul.append(det);
+    }
+    cont.append(ul);
+    if (filas.length > 300 || c.truncado) cont.append(el('p', 'ord-nota', t('ordenador.conflictosTruncado')));
+  }
+
+  // ---------- all the user's decisions ----------
+  function pintarOverrides() {
+    const cont = $('ord-panel-overrides');
+    cont.textContent = '';
+    const datos = informe ? informe.overrides.mods || {} : {};
+    const claves = Object.keys(datos);
+    $('ord-n-overrides').textContent = claves.length ? String(claves.length) : '';
+    if (!informe) return;
+    cont.append(el('p', 'ord-nota', t('ordenador.overridesAyuda')));
+    if (!claves.length) {
+      cont.append(el('p', 'ord-nota', t('ordenador.sinOverrides')));
+      return;
+    }
+    const porClave = new Map(informe.detalle.map((d) => [d.clave, d]));
+    const ul = el('ul', 'ord-lista-overrides');
+    for (const k of claves) {
+      const o = datos[k];
+      const d = porClave.get(k);
+      const li = el('li');
+      const cab = el('div', 'ord-ov-cab');
+      cab.append(el('span', 'ord-mono', d ? d.archivo : k));
+      if (!d) cab.append(chip(t('ordenador.noInstalado'), 'neutro'));
+      li.append(cab);
+      const partes = [];
+      if (o.seccion) partes.push(t('ordenador.ovSeccion', { seccion: o.seccion, nombre: nombreSeccion(o.seccion) }));
+      for (const x of o.despuesDe || []) partes.push(t('ordenador.ovDespues', { otro: x }));
+      for (const x of o.antesDe || []) partes.push(t('ordenador.ovAntes', { otro: x }));
+      if (o.fijar) partes.push(o.fijadoBajo ? t('ordenador.fijadoBajo', { vecino: o.fijadoBajo }) : t('ordenador.fijadoPrimero'));
+      li.append(el('p', 'ord-ov-texto', partes.join(' · ')));
+      const acc = el('div', 'ord-ov-acciones');
+      if (d) acc.append(boton(t('ordenador.verMod'), null, () => seleccionar(d.archivo, true)));
+      acc.append(boton(t('ordenador.quitarTodo'), 'ord-btn-discreto', () => cambiarOverride({ clave: k }, null)));
+      li.append(acc);
       ul.append(li);
     }
     cont.append(ul);
   }
 
-  function pintarConflictos() {
-    const cont = $('ord-panel-conflictos');
-    cont.textContent = '';
+  // ---------- summary strip and footer ----------
+  function pintarResumen() {
+    const barra = $('ord-resumen');
+    barra.textContent = '';
     if (!informe) return;
-    const c = informe.conflictos.propuesto;
-    const r = c.resumen;
-    const total = r.rojo + r.ambar + r.verde;
-    $('ord-n-conflictos').textContent = total ? String(total) : '';
-    $('ord-n-conflictos').className = `ord-n${r.rojo ? ' ord-n-crit' : r.ambar ? ' ord-n-warn' : ''}`;
-
-    cont.append(el('p', 'ord-nota', t('ordenador.conflictosAyuda')));
-    const res = el('div', 'ord-resumen-conflictos');
-    res.append(
-      chip(t('ordenador.semaforoRojo', { n: r.rojo }), r.rojo ? 'crit' : 'tenue', t('ordenador.semaforoRojoAyuda')),
-      chip(t('ordenador.semaforoAmbar', { n: r.ambar }), r.ambar ? 'warn' : 'tenue', t('ordenador.semaforoAmbarAyuda')),
-      chip(t('ordenador.semaforoVerde', { n: r.verde }), r.verde ? 'ok' : 'tenue', t('ordenador.semaforoVerdeAyuda')),
-    );
-    cont.append(res);
-    const actual = informe.conflictos.actual.resumen;
-    cont.append(el('p', 'ord-nota', t('ordenador.conflictosComparar', { rojo: actual.rojo, ambar: actual.ambar, verde: actual.verde })));
-
-    if (!total) {
-      cont.append(el('p', 'ord-nota ord-texto-ok', t('ordenador.sinConflictos')));
-      return;
+    const dif = informe.diff;
+    const bajas = informe.detalle.filter((d) => d.seccionSugerida && !d.override).length;
+    const criticos = informe.avisos.filter((a) => a.nivel === 'critico').length;
+    const item = (texto, tono) => barra.append(el('span', `ord-dato${tono ? ` ord-tono-${tono}` : ''}`, texto));
+    item(t('ordenador.rMods', { n: informe.detalle.length }));
+    item(t('ordenador.rMueven', { n: dif.movidos.length }), dif.movidos.length ? null : 'ok');
+    if (dif.activados.length) item(t('ordenador.rActivados', { n: dif.activados.length }), 'warn');
+    if (bajas) item(t('ordenador.rConfirmar', { n: bajas }), 'warn');
+    if (criticos) item(t('ordenador.rCriticos', { n: criticos }), 'crit');
+    if (informe.conflictos) {
+      const r = informe.conflictos.propuesto.resumen;
+      item(t('ordenador.rConflictos', { rojo: r.rojo, ambar: r.ambar, verde: r.verde }), r.rojo ? 'crit' : r.ambar ? 'warn' : 'ok');
     }
-    const tabla = el('table', 'ord-tabla');
-    const thead = el('thead');
-    const trh = el('tr');
-    for (const k of ['colObjeto', 'colCampo', 'colGana']) trh.append(el('th', null, t(`ordenador.${k}`)));
-    thead.append(trh);
-    const tbody = el('tbody');
-    for (const x of c.conflictos.slice(0, 300)) {
-      const tr = el('tr', `ord-conf-${x.nivel}`);
-      const obj = el('td');
-      obj.append(el('span', `ord-punto ord-punto-${x.nivel}`), el('span', 'ord-mono', `${x.tipo} · ${x.objeto}`));
-      tr.append(obj, el('td', 'ord-mono', x.campo), el('td', 'ord-mono', x.gana));
-      tr.title = x.valores.map((v) => `${v.mod}: ${v.valor}`).join('\n');
-      tbody.append(tr);
-    }
-    tabla.append(thead, tbody);
-    cont.append(tabla);
-    if (c.conflictos.length > 300 || c.truncado) cont.append(el('p', 'ord-nota', t('ordenador.conflictosTruncado')));
   }
 
   function pintar() {
+    pintarResumen();
     pintarLista();
     pintarMod();
     pintarAvisos();
     pintarConflictos();
-    const hay = !!(informe && informe.orden.length);
-    btnAplicar.disabled = !hay;
-    $('ord-resumen-cambios').textContent = hay ? t('ordenador.resumenModo', { modo: t(`ordenador.modo_${informe.modo}`) }) : '';
+    pintarOverrides();
+    const hay = !!(informe && informe.lineas.length);
+    const cambia = hay && informe.diff.movidos.length + informe.diff.activados.length + informe.diff.quitados.length > 0;
+    btnAplicar.disabled = !hay || !informe.escribible || !cambia;
+    $('ord-resumen-cambios').textContent = !hay ? '' : cambia ? t('ordenador.codigo', { ficha: informe.ficha }) : t('ordenador.yaOrdenado');
   }
 
-  function seleccionar(filename, mostrar) {
-    seleccion = filename;
-    for (const li of lista.children) li.setAttribute('aria-selected', String(li.dataset.filename === filename));
-    const li = [...lista.children].find((x) => x.dataset.filename === filename);
+  function seleccionar(archivo, mostrar) {
+    seleccion = archivo;
+    for (const li of lista.querySelectorAll('.ord-fila')) li.setAttribute('aria-selected', String(li.dataset.archivo === archivo));
+    const li = [...lista.querySelectorAll('.ord-fila')].find((x) => x.dataset.archivo === archivo);
     if (li) li.scrollIntoView({ block: 'nearest' });
     pintarMod();
     if (mostrar) cambiarPestana('mod');
@@ -371,12 +563,13 @@
       b.classList.toggle('activa', activa);
       b.setAttribute('aria-selected', String(activa));
     }
-    for (const p of ['mod', 'avisos', 'conflictos']) $(`ord-panel-${p}`).classList.toggle('hidden', p !== nombre);
+    for (const p of ['mod', 'avisos', 'conflictos', 'overrides']) $(`ord-panel-${p}`).classList.toggle('hidden', p !== nombre);
   }
 
-  // ---------- applying to the columns and to mods.cfg ----------
-  // KLOO aisle -> default category, by name (English and Spanish). Unknown aisles stay in the
-  // current block, so the column order always reproduces the proposed order exactly.
+  // ---------- writing mods.cfg ----------
+  // KLOO aisle -> BEEP column, by name (English and Spanish). After the core writes mods.cfg the
+  // columns are rearranged so that BEEP's own "Save" reproduces the same order. Unknown aisles
+  // stay in the current column; a column is never revisited, so the order is kept exactly.
   const CATEGORIA_POR_PASILLO = {
     1: /ui|graphic|performance|interfaz|gr[aá]fic|rendimiento/i,
     2: /animation|animaci/i,
@@ -391,8 +584,7 @@
   };
 
   function categoriaPara(seccion, actual, ordenadas) {
-    const pasillo = String(seccion || '').split('.')[0];
-    const re = CATEGORIA_POR_PASILLO[pasillo];
+    const re = CATEGORIA_POR_PASILLO[String(seccion || '').split('.')[0]];
     if (re) {
       const i = ordenadas.findIndex((c) => re.test(c.name));
       if (i >= 0) return i;
@@ -404,7 +596,7 @@
     return -1;
   }
 
-  /** Arranges the columns so that computeLoadOrder() returns exactly `nombres` (active, in order). */
+  /** Arranges the columns so that computeLoadOrder() returns `nombres` (active, in order). */
   function aplicarAColumnas(nombres, seccionDe) {
     const ordenadas = [...categories].sort((a, b) => a.order - b.order);
     ordenadas.push({ id: UNCATEGORIZED, name: '' });
@@ -417,7 +609,6 @@
       if (!m || enLista.has(fn)) continue;
       enLista.add(fn);
       const deseada = categoriaPara(seccionDe(fn), m.category, ordenadas);
-      // Never go back to an earlier column: that would break the order.
       bloque = Math.max(bloque, deseada < 0 ? bloque : deseada);
       const cat = ordenadas[bloque];
       m.category = cat.id;
@@ -436,15 +627,17 @@
     syncModCategories();
     persistConfig();
     renderColumns();
-    return [...enLista];
   }
 
-  function pedirConfirmacion(nombres, origen) {
-    pendiente = { nombres, origen };
-    $('ord-confirmar-texto').textContent =
-      origen === 'propuesta'
-        ? t('ordenador.confirmarAplicar', { n: nombres.length })
-        : t('ordenador.confirmarRestaurar', { n: nombres.length, respaldo: origen });
+  function pedirConfirmacion(p) {
+    pendiente = p;
+    const texto = $('ord-confirmar-texto');
+    if (p.tipo === 'aplicar') {
+      const dif = informe.diff;
+      texto.textContent = t('ordenador.confirmarAplicar', { lineas: informe.lineas.length, movidos: dif.movidos.length, activados: dif.activados.length, ficha: informe.ficha });
+    } else {
+      texto.textContent = t('ordenador.confirmarRestaurar', { respaldo: p.respaldo });
+    }
     acciones.classList.add('hidden');
     confirmar.classList.remove('hidden');
     $('ord-confirmar-no').focus();
@@ -457,74 +650,75 @@
 
   async function escribir() {
     if (!pendiente) return;
-    const { nombres, origen } = pendiente;
+    const p = pendiente;
     ocultarConfirmacion();
-    const seccion = new Map((informe ? informe.filas : []).map((f) => [f.filename, f.seccion]));
-    const aplicados = aplicarAColumnas(nombres, (fn) => (origen === 'propuesta' ? seccion.get(fn) : null));
-    const ordenFinal = computeLoadOrder();
-    const coincide = ordenFinal.length === aplicados.length && ordenFinal.every((f, i) => f === aplicados[i]);
-    const r = await window.api.saveLoadOrder({ gamePath: config.gamePath, activeModFilenames: ordenFinal });
-    if (r && r.success) {
-      estado.className = 'ord-estado ord-estado-ok';
-      estado.textContent = coincide ? t('ordenador.escrito', { n: ordenFinal.length }) : t('ordenador.escritoAjustado', { n: ordenFinal.length });
+    try {
+      if (p.tipo === 'aplicar') {
+        const r = await window.api.ordenadorAplicar({ gamePath: config.gamePath, lineas: informe.lineas, ficha: informe.ficha });
+        const seccion = new Map(informe.detalle.map((d) => [d.archivo, d.seccion || d.seccionHeredada]));
+        aplicarAColumnas(informe.orden, (fn) => seccion.get(fn));
+        const coincide = JSON.stringify(computeLoadOrder()) === JSON.stringify(informe.orden);
+        ponerEstado(t(coincide ? 'ordenador.escrito' : 'ordenador.escritoColumnas', { n: r.lineas, respaldo: r.respaldo || '–' }), 'ok');
+      } else {
+        const r = await window.api.ordenadorRestaurar(config.gamePath, p.respaldo);
+        ponerEstado(t('ordenador.restaurado', { n: r.lineas, respaldo: r.respaldoPrevio || '–' }), 'ok');
+        if (typeof loadMods === 'function') await loadMods();
+      }
       setStatus(t('status.saved'), 'success');
       cargarRespaldos();
-      if (origen === 'propuesta') analizar();
-    } else {
-      estado.className = 'ord-estado ord-estado-error';
-      estado.textContent = t('status.saveError', { error: (r && r.error) || '?' });
+      analizar();
+    } catch (err) {
+      ponerEstado(limpiarError(err), 'error');
     }
   }
 
   async function cargarRespaldos() {
     const sel = $('ord-respaldo-sel');
     sel.textContent = '';
-    let lista = [];
+    let respaldos = [];
     try {
-      lista = await window.api.ordenadorRespaldos(config.gamePath);
+      respaldos = await window.api.ordenadorRespaldos(config.gamePath);
     } catch {
-      lista = [];
+      respaldos = [];
     }
-    if (!lista.length) sel.append(new Option(t('ordenador.sinRespaldos'), ''));
-    for (const r of lista) {
-      const fecha = new Date(r.fecha).toLocaleString();
-      sel.append(new Option(r.bak ? `mods.cfg.bak · ${fecha}` : fecha, r.ruta));
+    if (!respaldos.length) sel.append(new Option(t('ordenador.sinRespaldos'), ''));
+    for (const r of respaldos) {
+      const m = /(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(r.nombre);
+      const fecha = m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}` : r.nombre;
+      sel.append(new Option(t('ordenador.respaldoOpcion', { fecha, n: r.lineas }), r.nombre));
     }
-    $('ord-restaurar').disabled = !lista.length;
+    $('ord-restaurar').disabled = !respaldos.length;
   }
 
   // ---------- events ----------
   $('ordenador-btn').addEventListener('click', abrir);
   $('ord-cerrar').addEventListener('click', cerrar);
   btnAnalizar.addEventListener('click', analizar);
-  for (const r of document.querySelectorAll('input[name="ord-parches"]')) r.addEventListener('change', analizar);
-  $('ord-todos').addEventListener('change', analizar);
   $('ord-guias').addEventListener('change', analizar);
+  $('ord-juntos').addEventListener('change', () => {
+    config.ordenador = { ...(config.ordenador || {}), juntos: $('ord-juntos').checked };
+    persistConfig();
+    pintarLista();
+  });
   for (const b of document.querySelectorAll('.ord-pestana')) b.addEventListener('click', () => cambiarPestana(b.dataset.pestana));
 
   lista.addEventListener('click', (e) => {
     const li = e.target.closest('.ord-fila');
-    if (li) seleccionar(li.dataset.filename, true);
+    if (li) seleccionar(li.dataset.archivo, true);
   });
   lista.addEventListener('keydown', (e) => {
-    if (!informe || !informe.filas.length || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    if (!informe || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
     e.preventDefault();
-    const i = informe.filas.findIndex((f) => f.filename === seleccion);
-    const j = Math.min(informe.filas.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)));
-    seleccionar(informe.filas[j].filename, false);
+    const filas = [...lista.querySelectorAll('.ord-fila')].map((li) => li.dataset.archivo);
+    const i = filas.indexOf(seleccion);
+    const j = Math.min(filas.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)));
+    seleccionar(filas[j], false);
   });
 
-  btnAplicar.addEventListener('click', () => informe && pedirConfirmacion(informe.orden, 'propuesta'));
-  $('ord-restaurar').addEventListener('click', async () => {
+  btnAplicar.addEventListener('click', () => informe && pedirConfirmacion({ tipo: 'aplicar' }));
+  $('ord-restaurar').addEventListener('click', () => {
     const sel = $('ord-respaldo-sel');
-    if (!sel.value) return;
-    try {
-      const nombres = await window.api.ordenadorLeerRespaldo(sel.value);
-      pedirConfirmacion(nombres, sel.options[sel.selectedIndex].textContent);
-    } catch (err) {
-      estado.className = 'ord-estado ord-estado-error';
-      estado.textContent = err.message || String(err);
-    }
+    if (sel.value) pedirConfirmacion({ tipo: 'restaurar', respaldo: sel.value });
   });
   $('ord-confirmar-no').addEventListener('click', ocultarConfirmacion);
   $('ord-confirmar-si').addEventListener('click', escribir);

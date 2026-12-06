@@ -45,5 +45,8 @@
     "electron-builder": "^26.0.0",
     "rcedit": "^5.0.2",
     "sharp": "^0.34.5"
+  },
+  "dependencies": {
+    "kenshi-sorter": "file:../kenshi-sorter"
   }
 }

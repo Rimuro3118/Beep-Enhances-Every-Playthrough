@@ -11,8 +11,8 @@
 
 const { detectConflicts } = require('../lib/conflict-detector');
 const zoneDiff = require('../lib/zone-diff');
-const { analizarInstalacion } = require('../lib/sorter/analizar-instalacion');
-const steamApi = require('../lib/steam-api');
+// Load-order sorter: the kenshi-sorter core through lib/ordenador.js (read only here).
+const ordenador = require('../lib/ordenador');
 
 function send(msg) {
   process.parentPort.postMessage(msg);
@@ -39,11 +39,7 @@ process.parentPort.on('message', async (event) => {
         break;
       case 'ordenador-analizar':
         // Load-order proposal: reads .mod files (heavy with hundreds of mods), never writes.
-        data = await analizarInstalacion({
-          ...payload,
-          detallesSteam: payload.sinRed ? null : (ids) => steamApi.fetchWorkshopDetails(ids),
-          progreso: (fase, done, total) => onProgress({ phase: `ordenador-${fase}`, done, total }),
-        });
+        data = await ordenador.analizarOrden(payload);
         break;
       case 'invalidate-conflict-cache':
         // eslint-disable-next-line global-require
