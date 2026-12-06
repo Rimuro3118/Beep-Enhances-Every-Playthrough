@@ -659,6 +659,18 @@ async function runConflictCheck() {
 
 generateConflictsBtn.addEventListener('click', runConflictCheck);
 
+// Export the last conflict check as JSON (runs a check first if there is none yet)
+document.getElementById('export-conflicts-btn').addEventListener('click', async () => {
+  if (!conflictData) await runConflictCheck();
+  if (!conflictData) return;
+  try {
+    const saved = await window.api.exportConflictReport(conflictData);
+    if (saved) setStatus(t('status.conflictsExported', { conflicts: saved.conflicts }), 'success');
+  } catch (err) {
+    setStatus(t('status.conflictError', { error: err.message }), 'error');
+  }
+});
+
 // ===== Export / Import Mod List =====
 
 const exportListBtn = document.getElementById('export-list-btn');
@@ -2113,7 +2125,66 @@ function createColumn(catId, name, color, globalOrder) {
   });
 
   col.appendChild(modsList);
+  attachColumnResize(col, catId);
   return col;
+}
+
+// ===== Resizable category columns (#4) =====
+// Drag the right edge to set a width; double-click it to go back to automatic width.
+// Widths are saved per category in config.columnWidths. Ignored in vertical layout (CSS).
+const MIN_COLUMN_WIDTH = 160;
+
+function applyColumnWidth(col, width) {
+  if (width) {
+    col.style.setProperty('--col-width', `${width}px`);
+    col.classList.add('has-width');
+  } else {
+    col.style.removeProperty('--col-width');
+    col.classList.remove('has-width');
+  }
+}
+
+function attachColumnResize(col, catId) {
+  applyColumnWidth(col, (config.columnWidths || {})[catId]);
+
+  const handle = document.createElement('div');
+  handle.className = 'col-resize-handle';
+  handle.title = t('column.resizeHint');
+  col.appendChild(handle);
+
+  handle.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startWidth = col.getBoundingClientRect().width;
+    document.body.classList.add('col-resizing');
+
+    const onMove = (ev) => {
+      applyColumnWidth(col, Math.max(MIN_COLUMN_WIDTH, Math.round(startWidth + ev.clientX - startX)));
+    };
+    const onUp = () => {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      document.body.classList.remove('col-resizing');
+      const width = parseInt(col.style.getPropertyValue('--col-width'), 10);
+      if (width) {
+        config.columnWidths = { ...(config.columnWidths || {}), [catId]: width };
+        persistConfig();
+      }
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+
+  handle.addEventListener('dblclick', (e) => {
+    e.stopPropagation();
+    applyColumnWidth(col, null);
+    if (config.columnWidths) {
+      delete config.columnWidths[catId];
+      persistConfig();
+    }
+  });
 }
 
 function createModCard(mod, catColor, globalOrder) {

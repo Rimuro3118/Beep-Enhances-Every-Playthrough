@@ -434,6 +434,41 @@ body.kenshi-theme .pinned-search-input::placeholder {
   border-right: none;
 }
 
+/* Resizable columns (#4): a fixed width only in horizontal layout */
+.category-column {
+  position: relative;
+}
+
+.category-columns:not(.vertical) > .category-column.has-width {
+  flex: 0 0 var(--col-width);
+  min-width: 0;
+}
+
+.col-resize-handle {
+  display: none; /* only shown in the horizontal category row (not pinned panel/vertical) */
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 5;
+}
+
+.col-resize-handle:hover,
+body.col-resizing .col-resize-handle:hover {
+  background: rgba(138, 180, 248, 0.35);
+}
+
+.category-columns:not(.vertical) > .category-column > .col-resize-handle {
+  display: block;
+}
+
+body.col-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
 /* ===== Vertical layout mode ===== */
 .category-columns.vertical {
   flex-direction: column;

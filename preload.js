@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('api', {
   writeFile: (path, content) => ipcRenderer.invoke('write-file', path, content),
   generateConflicts: (activeMods, gamePath, options) => ipcRenderer.invoke('generate-conflicts', activeMods, gamePath, options),
   invalidateConflictCache: () => ipcRenderer.invoke('invalidate-conflict-cache'),
+  exportConflictReport: (conflictData) => ipcRenderer.invoke('export-conflict-report', conflictData),
   // Subscribe to progress from the worker process. Returns an unsubscribe function.
   onWorkerProgress: (callback) => {
     const listener = (_event, msg) => callback(msg);

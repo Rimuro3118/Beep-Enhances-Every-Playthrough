@@ -205,6 +205,20 @@ ipcMain.handle('write-file', (_event, filePath, content) => {
   fs.writeFileSync(filePath, content, 'utf8');
 });
 
+// Save the last conflict scan as a deterministic JSON report (one entry per conflict)
+ipcMain.handle('export-conflict-report', async (_event, conflictData) => {
+  const fs = require('fs');
+  const { buildConflictReport, toStableJson } = require('./lib/conflict-report');
+  const result = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: 'BEEP-conflicts.json',
+    filters: [{ name: 'JSON', extensions: ['json'] }],
+  });
+  if (result.canceled || !result.filePath) return null;
+  const report = buildConflictReport(conflictData);
+  fs.writeFileSync(result.filePath, toStableJson(report), 'utf8');
+  return { filePath: result.filePath, conflicts: report.summary.conflicts };
+});
+
 // Launch game
 ipcMain.handle('launch-game', (_event, gamePath) => {
   const fs = require('fs');
