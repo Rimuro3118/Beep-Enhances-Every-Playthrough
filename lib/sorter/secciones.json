@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "descripcion": "Mapa de la pirámide de orden de carga (estilo KLOO / guía de Atlas). Las secciones van en orden de carga; el código define la jerarquía pasillo -> estante. Añadir o cambiar secciones aquí no requiere tocar el código.",
+  "descripcion": "Mapa de la pirámide de orden de carga (estilo KLOO / guía de Atlas). Las secciones van en orden de carga; el código define la jerarquía pasillo -> estante. Cada sección puede tener señales (puntos), \"requiere\" (condición AND/OR/NOT que debe cumplirse para sumar puntos) y \"extra\" (puntos si se cumple una condición). Añadir o cambiar secciones aquí no requiere tocar el código.",
   "pesos": {
     "guia": 20,
     "registros": 10,
@@ -30,10 +30,39 @@
     "margenMinimo": 0.2
   },
   "porDefecto": "11",
+  "ordenPorDefecto": {
+    "parches": "pegados"
+  },
   "tagsIgnorados": [
     "Gameplay",
     "Translation",
     "Cheats"
+  ],
+  "anclajes": [
+    {
+      "patron": "^reactive world$",
+      "seccion": "8.2",
+      "posicion": 0.9,
+      "fuente": "Overhaul anclado (guía UWE + RW: Reactive World antes que UWE)"
+    },
+    {
+      "patron": "^kaizo$",
+      "seccion": "8.2",
+      "posicion": 0.92,
+      "fuente": "Overhaul anclado (MEGA, Fancy)"
+    },
+    {
+      "patron": "^genesis$",
+      "seccion": "8.2",
+      "posicion": 0.94,
+      "fuente": "Overhaul anclado"
+    },
+    {
+      "patron": "^universal wasteland expansion$",
+      "seccion": "8.2",
+      "posicion": 0.96,
+      "fuente": "Overhaul anclado (UWE al final, sus parches debajo)"
+    }
   ],
   "parches": {
     "seccion": "9",
@@ -92,7 +121,34 @@
       "crash fix",
       "heightmap fix",
       "waypoint fix"
-    ]
+    ],
+    "hermanos": {
+      "contenido": [
+        "addon",
+        "add-on",
+        "expansion",
+        "expanded",
+        "extended",
+        "more",
+        "extra",
+        "new"
+      ],
+      "correccion": [
+        "fix",
+        "fixes",
+        "fixed",
+        "tweak",
+        "tweaks",
+        "balance",
+        "rebalance",
+        "rebalanced",
+        "nerf",
+        "buff",
+        "adjust",
+        "adjustment",
+        "cleanup"
+      ]
+    }
   },
   "separadores": "^\\s*\\[(\\d+(?:\\.\\d+)*)\\].*(organi[sz]er|-{3,})|^-{3,}\\s*\\[",
   "fijos": [
@@ -231,7 +287,14 @@
           "bugfix",
           "bug fix"
         ]
-      }
+      },
+      "extra": [
+        {
+          "si": "archivo:*.dll AND NOT registros",
+          "puntos": 2,
+          "motivo": "plugin sin registros"
+        }
+      ]
     },
     {
       "codigo": "1.4",
@@ -254,7 +317,8 @@
           "speech",
           "voice"
         ]
-      }
+      },
+      "requiere": "DIALOGUE_LINE>=60% OR NOT registros"
     },
     {
       "codigo": "2",
@@ -290,7 +354,15 @@
           "grounded",
           "martial arts"
         ]
-      }
+      },
+      "requiere": "NOT nuevo:RACE",
+      "extra": [
+        {
+          "si": "ANIMATION AND NOT nuevo:RACE",
+          "puntos": 3,
+          "motivo": "animaciones sin ser un mod de razas"
+        }
+      ]
     },
     {
       "codigo": "3",
@@ -314,7 +386,14 @@
           "playable race",
           "species"
         ]
-      }
+      },
+      "extra": [
+        {
+          "si": "nuevo:RACE AND (HEAD OR CHARACTER_APPEARANCE OR ANIMATION)",
+          "puntos": 3,
+          "motivo": "raza nueva con su aspecto o animaciones"
+        }
+      ]
     },
     {
       "codigo": "3.2",
@@ -992,7 +1071,8 @@
           "stack size",
           "loot table"
         ]
-      }
+      },
+      "requiere": "NOT nuevo:FACTION OR VENDOR_LIST>=40%"
     },
     {
       "codigo": "11",
@@ -1002,5 +1082,91 @@
       "codigo": "12",
       "nombre": "Opcional"
     }
-  ]
+  ],
+  "conflictos": {
+    "descripcion": "Semáforo del informe de conflictos por campo (solo lectura). verde: valores simples de objetos estáticos (candidatos a un futuro parche automático); ambar: requiere decisión humana; rojo: nunca se parchea automáticamente (diálogos, estados del mundo, ciudades, inicios).",
+    "porDefecto": "ambar",
+    "verde": [
+      "WEAPON",
+      "ARMOUR",
+      "ITEM",
+      "MATERIAL_SPECS_WEAPON",
+      "MATERIAL_SPECS_CLOTHING",
+      "MATERIAL_SPEC",
+      "MATERIAL_SPECS_COLLECTION",
+      "CROSSBOW",
+      "GUN_DATA",
+      "WEAPON_MANUFACTURER",
+      "VENDOR_LIST",
+      "RESEARCH",
+      "BUILDING",
+      "BUILDING_PART",
+      "BUILDING_FUNCTIONALITY",
+      "CONTAINER",
+      "ARTIFACTS",
+      "MAP_ITEM",
+      "NEST_ITEM",
+      "ITEM_PLACEMENT_GROUP"
+    ],
+    "ambar": [
+      "CHARACTER",
+      "ANIMAL_CHARACTER",
+      "SQUAD_TEMPLATE",
+      "UNIQUE_SQUAD_TEMPLATE",
+      "RACE",
+      "RACE_GROUP",
+      "FACTION",
+      "FACTION_TEMPLATE",
+      "STATS",
+      "ANIMATION",
+      "ANIMAL_ANIMATION",
+      "COMBAT_TECHNIQUE",
+      "LOCATIONAL_DAMAGE",
+      "AI_PACKAGE",
+      "AI_TASK",
+      "PLATOON",
+      "PERSONALITY",
+      "HEAD",
+      "CHARACTER_APPEARANCE",
+      "ATTACHMENT",
+      "CONSTANTS",
+      "WEATHER",
+      "SEASON",
+      "EFFECT",
+      "ITEMS_CULTURE",
+      "MEDICAL_STATE",
+      "FARM_DATA",
+      "FARM_PART",
+      "DAY_SCHEDULE"
+    ],
+    "rojo": [
+      "DIALOGUE",
+      "DIALOGUE_LINE",
+      "DIALOG_ACTION",
+      "DIALOGUE_PACKAGE",
+      "WORD_SWAPS",
+      "GAMESTATE_BUILDING",
+      "GAMESTATE_CHARACTER",
+      "GAMESTATE_FACTION",
+      "GAMESTATE_TOWN",
+      "GAMESTATE_TOWN_INSTANCE_LIST",
+      "GAMESTATE_AI",
+      "STATE",
+      "SAVED_STATE",
+      "INVENTORY_STATE",
+      "INVENTORY_ITEM_STATE",
+      "TOWN",
+      "BIOMES",
+      "BIOME_GROUP",
+      "ROAD",
+      "MAP_FEATURES",
+      "FACTION_CAMPAIGN",
+      "DIPLOMATIC_ASSAULTS",
+      "SINGLE_DIPLOMATIC_ASSAULT",
+      "NEW_GAME_STARTOFF",
+      "BUILDINGS_SWAP",
+      "INSTANCE_COLLECTION",
+      "WORLD_EVENT_STATE"
+    ]
+  }
 }

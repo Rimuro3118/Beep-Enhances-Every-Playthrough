@@ -8,9 +8,9 @@
 // Writes tools/sorter/salida/evaluacion.json and prints one summary line.
 const fs = require('fs');
 const path = require('path');
-const { buildSignals } = require('../../lib/sorter/signals');
-const { classify, macroDe } = require('../../lib/sorter/classifier');
-const { sortMods } = require('../../lib/sorter/sorter');
+const { buildSignals } = require('../../lib/sorter/parser');
+const { classify, macroDe } = require('../../lib/sorter/motor-reglas');
+const { ordenarGrafo } = require('../../lib/sorter/grafo-parches');
 const { cargar } = require('../../lib/sorter');
 const { detallesSteam } = require('./steam-cache');
 
@@ -54,7 +54,7 @@ function acuerdo(ordenA, ordenB) {
     const filas = mods.map((m) => {
       const st = steam[m.id] || {};
       const s = buildSignals({ filename: `${m.id}.mod`, workshopId: m.id, titulo: st.title || m.titulo, descripcion: st.description, tags: st.tags });
-      return { m, r: classify(s, c, null) };
+      return { m, r: classify(s, c) };
     });
 
     const porMacro = {};
@@ -84,8 +84,8 @@ function acuerdo(ordenA, ordenB) {
     // Order: start from a neutral order (by workshop id) so the author's order does not leak in.
     const neutro = filas.slice().sort((a, b) => a.m.id.localeCompare(b.m.id));
     const real = mods.map((m) => m.id);
-    const propuesto = sortMods(neutro.map(({ m, r }) => ({ filename: m.id, seccion: r.seccion, esParche: r.esParche })), c).orden;
-    const conSeccionReal = sortMods(neutro.map(({ m }) => ({ filename: m.id, seccion: m.seccion })), c).orden;
+    const propuesto = ordenarGrafo(neutro.map(({ m, r }) => ({ filename: m.id, seccion: r.seccion, esParche: false })), c).orden;
+    const conSeccionReal = ordenarGrafo(neutro.map(({ m }) => ({ filename: m.id, seccion: m.seccion })), c).orden;
 
     informe.colecciones.push({
       id: col.id,

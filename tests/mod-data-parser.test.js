@@ -37,14 +37,14 @@ const fields = { author: 'Autor', description: 'Desc', deps: 'Base.mod', refs: '
 
 test('parseModData lee un .mod v16', () => {
   const p = writeTmp('v16.mod', Buffer.concat([int(16), header(fields), body()]));
-  assert.deepEqual(parseModData(p), [{ type: 'WEAPON', name: 'Espada', key: 'price', value: '500' }]);
+  assert.deepEqual(parseModData(p), [{ type: 'WEAPON', name: 'Espada', id: '7-test.mod', key: 'price', value: '500' }]);
 });
 
 test('parseModData lee un .mod v17 con campos extra en la cabecera', () => {
   // v17: [17][headerLen][header...] where the header ends with extra bytes after the references.
   const h = header(fields, Buffer.alloc(10, 0xab));
   const p = writeTmp('v17.mod', Buffer.concat([int(17), int(h.length), h, body()]));
-  assert.deepEqual(parseModData(p), [{ type: 'WEAPON', name: 'Espada', key: 'price', value: '500' }]);
+  assert.deepEqual(parseModData(p), [{ type: 'WEAPON', name: 'Espada', id: '7-test.mod', key: 'price', value: '500' }]);
   // The light header parser keeps working on the same file.
   const info = parseModFile(p);
   assert.equal(info.author, 'Autor');
