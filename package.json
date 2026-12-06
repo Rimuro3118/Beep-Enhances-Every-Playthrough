@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start": "electron .",
+    "test": "node --test",
     "build": "electron-builder --win dir && node -e \"require('child_process').execSync(require('path').join('node_modules','rcedit','bin','rcedit-x64.exe')+' \\\"dist/win-unpacked/BEEP Kenshi Mod Manager.exe\\\" --set-icon icon.ico')\"",
     "build:linux": "electron-builder --linux dir"
   },

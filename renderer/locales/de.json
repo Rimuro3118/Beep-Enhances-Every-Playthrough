@@ -257,6 +257,8 @@
   "settings.tooltip": "Einstellungen",
   "settings.mapZoomSpeed": "Zoomgeschwindigkeit der Karte",
   "settings.columnScrollSpeed": "Scrollgeschwindigkeit der Spalten",
+  "settings.ignoredFiles": "Bei der Konfliktprüfung ignorierte Dateien",
+  "settings.ignoredFilesHelp": "Einer pro Zeile. Ein Name trifft die Datei in jedem Ordner, ein Pfad (mit /) nur an dieser Stelle. * ist ein Platzhalter. Dokumentationsdateien (.txt, .pdf…) und identische Kopien werden automatisch übersprungen.",
   "settings.reset": "Auf Standard zurücksetzen",
   "settings.close": "Schließen",
 
@@ -299,6 +301,7 @@
   "status.conflictCache": "Vorherige Ergebnisse geladen – auf der Festplatte hat sich nichts geändert.",
   "status.conflictsFound": "{conflicts} Konflikte bei {mods} Mods gefunden.",
   "status.noConflicts": "Keine Konflikte gefunden!",
+  "status.conflictsSkipped": "(Übersprungen: {documentation} Dokumentation, {identical} identisch, {ignored} ignoriert.)",
   "status.conflictError": "Fehler bei der Konfliktprüfung: {error}",
   "status.exported": "Mod-Liste exportiert!",
   "status.importedBeep": "BEEP Mod-Liste importiert ({count} Kategorien).",

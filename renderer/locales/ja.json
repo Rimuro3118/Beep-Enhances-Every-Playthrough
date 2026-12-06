@@ -192,6 +192,8 @@
   "settings.tooltip": "設定",
   "settings.mapZoomSpeed": "マップのズーム速度",
   "settings.columnScrollSpeed": "列のスクロール速度",
+  "settings.ignoredFiles": "競合チェックで無視するファイル",
+  "settings.ignoredFilesHelp": "1 行に 1 つ。名前はどのフォルダでもそのファイルに一致し、パス (/ を含む) はその場所だけに一致します。* はワイルドカードです。ドキュメントファイル (.txt、.pdf…) と同一のコピーは自動的にスキップされます。",
   "settings.reset": "デフォルトに戻す",
   "settings.close": "閉じる",
 
@@ -234,6 +236,7 @@
   "status.conflictCache": "前回の結果を読み込みました — ディスク上に変更はありません。",
   "status.conflictsFound": "{mods} 個の Mod で {conflicts} 件の競合が見つかりました。",
   "status.noConflicts": "競合は見つかりませんでした！",
+  "status.conflictsSkipped": "(スキップ: ドキュメント {documentation} 件、同一 {identical} 件、無視リスト {ignored} 件)",
   "status.conflictError": "競合確認エラー: {error}",
   "status.exported": "Mod リストをエクスポートしました！",
   "status.importedBeep": "BEEP Mod リストをインポートしました（{count} カテゴリ）。",

@@ -629,12 +629,24 @@ async function runConflictCheck() {
     : () => {};
 
   try {
-    conflictData = await window.api.generateConflicts(activeMods, config.gamePath);
+    conflictData = await window.api.generateConflicts(activeMods, config.gamePath, {
+      ignoredFiles: config.ignoredFiles || [],
+    });
     const conflictModCount = Object.keys(conflictData.modConflicts).length;
+    // Say what was filtered out, so nothing is hidden without the user knowing.
+    const skipped = conflictData.assetSkipped || {};
+    const skippedTotal = (skipped.documentation || 0) + (skipped.ignored || 0) + (skipped.identical || 0);
+    const skippedNote = skippedTotal > 0
+      ? ' ' + t('status.conflictsSkipped', {
+        documentation: skipped.documentation || 0,
+        identical: skipped.identical || 0,
+        ignored: skipped.ignored || 0,
+      })
+      : '';
     if (conflictData.totalConflicts > 0) {
-      setStatus(t('status.conflictsFound', { conflicts: conflictData.totalConflicts, mods: conflictModCount }), 'error');
+      setStatus(t('status.conflictsFound', { conflicts: conflictData.totalConflicts, mods: conflictModCount }) + skippedNote, 'error');
     } else {
-      setStatus(t('status.noConflicts'), 'success');
+      setStatus(t('status.noConflicts') + skippedNote, 'success');
     }
     renderColumns(); // re-render to show conflict indicators
   } catch (err) {
@@ -934,12 +946,14 @@ const setMapZoom = document.getElementById('set-map-zoom');
 const setMapZoomVal = document.getElementById('set-map-zoom-val');
 const setColScroll = document.getElementById('set-col-scroll');
 const setColScrollVal = document.getElementById('set-col-scroll-val');
+const setIgnoredFiles = document.getElementById('set-ignored-files');
 
 function syncSettingsUI() {
   setMapZoom.value = mapZoomSpeed;
   setColScroll.value = columnScrollSpeed;
   setMapZoomVal.textContent = Number(mapZoomSpeed).toFixed(2);
   setColScrollVal.textContent = Number(columnScrollSpeed).toFixed(2) + '×';
+  setIgnoredFiles.value = (config.ignoredFiles || []).join('\n');
 }
 
 appSettingsBtn.addEventListener('click', () => {
@@ -966,6 +980,11 @@ setColScroll.addEventListener('input', () => {
 });
 setColScroll.addEventListener('change', () => {
   config.columnScrollSpeed = columnScrollSpeed;
+  persistConfig();
+});
+// One entry per line. Not touched by "Reset to defaults": it is user data, not a slider.
+setIgnoredFiles.addEventListener('change', () => {
+  config.ignoredFiles = setIgnoredFiles.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   persistConfig();
 });
 

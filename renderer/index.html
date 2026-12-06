@@ -612,6 +612,11 @@ Test.mod</pre>
         <input type="range" id="set-col-scroll" min="0.25" max="2" step="0.25">
         <span class="setting-value" id="set-col-scroll-val"></span>
       </div>
+      <div class="setting-row setting-row-block">
+        <label for="set-ignored-files" data-i18n="settings.ignoredFiles">Files to ignore in conflict checks</label>
+        <textarea id="set-ignored-files" class="modal-textarea" rows="4" spellcheck="false" placeholder="readme_*.jpg&#10;textures/ui/icon.dds"></textarea>
+        <p class="setting-help" data-i18n="settings.ignoredFilesHelp">One per line. A name matches that file in any folder; a path (with /) matches only there. * is a wildcard. Documentation files (.txt, .pdf…) and identical copies are skipped automatically.</p>
+      </div>
       <div class="modal-buttons">
         <button id="settings-reset-btn" class="btn" data-i18n="settings.reset">Reset to defaults</button>
         <button id="settings-close-btn" class="btn btn-primary" data-i18n="settings.close">Close</button>

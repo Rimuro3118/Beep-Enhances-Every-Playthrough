@@ -192,6 +192,8 @@
   "settings.tooltip": "설정",
   "settings.mapZoomSpeed": "지도 확대/축소 속도",
   "settings.columnScrollSpeed": "열 스크롤 속도",
+  "settings.ignoredFiles": "충돌 검사에서 무시할 파일",
+  "settings.ignoredFilesHelp": "한 줄에 하나씩. 이름은 모든 폴더의 해당 파일과 일치하고, 경로(/ 포함)는 그 위치에서만 일치합니다. *는 와일드카드입니다. 문서 파일(.txt, .pdf…)과 동일한 사본은 자동으로 건너뜁니다.",
   "settings.reset": "기본값으로 재설정",
   "settings.close": "닫기",
 
@@ -234,6 +236,7 @@
   "status.conflictCache": "이전 결과를 불러왔습니다 — 디스크에 변경 사항이 없습니다.",
   "status.conflictsFound": "{mods}개 모드에서 {conflicts}개의 충돌이 발견되었습니다.",
   "status.noConflicts": "충돌이 발견되지 않았습니다!",
+  "status.conflictsSkipped": "(건너뜀: 문서 {documentation}개, 동일 {identical}개, 무시 {ignored}개)",
   "status.conflictError": "충돌 검사 오류: {error}",
   "status.exported": "모드 목록이 내보내졌습니다!",
   "status.importedBeep": "BEEP 모드 목록을 가져왔습니다 ({count}개 카테고리).",

@@ -192,6 +192,8 @@
   "settings.tooltip": "Настройки",
   "settings.mapZoomSpeed": "Скорость масштабирования карты",
   "settings.columnScrollSpeed": "Скорость прокрутки столбцов",
+  "settings.ignoredFiles": "Файлы, игнорируемые при проверке конфликтов",
+  "settings.ignoredFilesHelp": "По одному в строке. Имя совпадает с файлом в любой папке, путь (с /) — только в этом месте. * — подстановочный знак. Файлы документации (.txt, .pdf…) и одинаковые копии пропускаются автоматически.",
   "settings.reset": "Сбросить по умолчанию",
   "settings.close": "Закрыть",
 
@@ -234,6 +236,7 @@
   "status.conflictCache": "Загружены предыдущие результаты — на диске ничего не изменилось.",
   "status.conflictsFound": "Обнаружено {conflicts} конфликтов у {mods} модов.",
   "status.noConflicts": "Конфликтов не найдено!",
+  "status.conflictsSkipped": "(Пропущено: документация — {documentation}, одинаковые — {identical}, игнорируемые — {ignored}.)",
   "status.conflictError": "Ошибка проверки конфликтов: {error}",
   "status.exported": "Список модов экспортирован!",
   "status.importedBeep": "Импортирован список модов BEEP ({count} категорий).",

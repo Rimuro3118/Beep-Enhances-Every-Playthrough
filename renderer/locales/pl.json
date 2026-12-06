@@ -192,6 +192,8 @@
   "settings.tooltip": "Ustawienia",
   "settings.mapZoomSpeed": "Szybkość przybliżania mapy",
   "settings.columnScrollSpeed": "Szybkość przewijania kolumn",
+  "settings.ignoredFiles": "Pliki ignorowane przy sprawdzaniu konfliktów",
+  "settings.ignoredFilesHelp": "Jeden w wierszu. Nazwa pasuje do pliku w dowolnym folderze, ścieżka (z /) tylko w tym miejscu. * to symbol wieloznaczny. Pliki dokumentacji (.txt, .pdf…) i identyczne kopie są pomijane automatycznie.",
   "settings.reset": "Przywróć domyślne",
   "settings.close": "Zamknij",
 
@@ -234,6 +236,7 @@
   "status.conflictCache": "Wczytano poprzednie wyniki — na dysku nic się nie zmieniło.",
   "status.conflictsFound": "Znaleziono {conflicts} konfliktów wśród {mods} modów.",
   "status.noConflicts": "Nie znaleziono konfliktów!",
+  "status.conflictsSkipped": "(Pominięto: dokumentacja {documentation}, identyczne {identical}, ignorowane {ignored}.)",
   "status.conflictError": "Błąd sprawdzania konfliktów: {error}",
   "status.exported": "Lista modów wyeksportowana!",
   "status.importedBeep": "Zaimportowano listę modów BEEP ({count} kategorii).",

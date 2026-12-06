@@ -192,6 +192,8 @@
   "settings.tooltip": "Settings",
   "settings.mapZoomSpeed": "Map zoom speed",
   "settings.columnScrollSpeed": "Column scroll speed",
+  "settings.ignoredFiles": "Files to ignore in conflict checks",
+  "settings.ignoredFilesHelp": "One per line. A name matches that file in any folder; a path (with /) matches only there. * is a wildcard. Documentation files (.txt, .pdf…) and identical copies are skipped automatically.",
   "settings.reset": "Reset to defaults",
   "settings.close": "Close",
 
@@ -234,6 +236,7 @@
   "status.conflictCache": "Loaded previous results — nothing changed on disk.",
   "status.conflictsFound": "Found {conflicts} conflicts across {mods} mods.",
   "status.noConflicts": "No conflicts found!",
+  "status.conflictsSkipped": "(Skipped: {documentation} documentation, {identical} identical, {ignored} ignored.)",
   "status.conflictError": "Error checking conflicts: {error}",
   "status.exported": "Mod list exported!",
   "status.importedBeep": "Imported BEEP mod list ({count} categories).",

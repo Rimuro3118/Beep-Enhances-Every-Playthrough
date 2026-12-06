@@ -27,7 +27,7 @@ process.parentPort.on('message', (event) => {
     let data;
     switch (type) {
       case 'detect-conflicts':
-        data = detectConflicts(payload.activeMods, payload.gamePath, onProgress);
+        data = detectConflicts(payload.activeMods, payload.gamePath, onProgress, payload.options);
         break;
       case 'diff-sector':
         data = zoneDiff.diffSector(payload.zonePath, payload.gamePath, payload.zx, payload.zy);

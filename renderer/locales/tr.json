@@ -192,6 +192,8 @@
   "settings.tooltip": "Ayarlar",
   "settings.mapZoomSpeed": "Harita yakınlaştırma hızı",
   "settings.columnScrollSpeed": "Sütun kaydırma hızı",
+  "settings.ignoredFiles": "Çakışma kontrolünde yok sayılacak dosyalar",
+  "settings.ignoredFilesHelp": "Her satıra bir tane. Bir ad o dosyayla her klasörde eşleşir; bir yol (/ içeren) yalnızca orada eşleşir. * joker karakterdir. Belge dosyaları (.txt, .pdf…) ve aynı kopyalar otomatik olarak atlanır.",
   "settings.reset": "Varsayılanlara sıfırla",
   "settings.close": "Kapat",
 
@@ -234,6 +236,7 @@
   "status.conflictCache": "Önceki sonuçlar yüklendi — diskte hiçbir şey değişmedi.",
   "status.conflictsFound": "{mods} modda {conflicts} çakışma bulundu.",
   "status.noConflicts": "Çakışma bulunamadı!",
+  "status.conflictsSkipped": "(Atlanan: {documentation} belge, {identical} aynı, {ignored} yok sayılan.)",
   "status.conflictError": "Çakışma kontrolü hatası: {error}",
   "status.exported": "Mod listesi dışa aktarıldı!",
   "status.importedBeep": "BEEP mod listesi içe aktarıldı ({count} kategori).",

@@ -257,6 +257,8 @@
   "settings.tooltip": "设置",
   "settings.mapZoomSpeed": "地图缩放速度",
   "settings.columnScrollSpeed": "列滚动速度",
+  "settings.ignoredFiles": "冲突检查时忽略的文件",
+  "settings.ignoredFilesHelp": "每行一个。文件名匹配任意文件夹中的该文件；路径（含 /）只匹配该位置。* 为通配符。文档文件（.txt、.pdf…）和完全相同的副本会自动跳过。",
   "settings.reset": "恢复默认",
   "settings.close": "关闭",
 
@@ -299,6 +301,7 @@
   "status.conflictCache": "已载入上次结果（磁盘内容未变更）。",
   "status.conflictsFound": "在 {mods} 个模组中发现 {conflicts} 个冲突。",
   "status.noConflicts": "未发现冲突！",
+  "status.conflictsSkipped": "（已跳过：文档 {documentation} 个，相同副本 {identical} 个，忽略列表 {ignored} 个）",
   "status.conflictError": "检查冲突出错：{error}",
   "status.exported": "模组列表已导出！",
   "status.importedBeep": "已导入 BEEP 模组列表（{count} 个分类）。",

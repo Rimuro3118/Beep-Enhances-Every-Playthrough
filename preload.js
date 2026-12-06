@@ -17,7 +17,7 @@ contextBridge.exposeInMainWorld('api', {
   openFileDialog: (filters) => ipcRenderer.invoke('open-file-dialog', filters),
   saveFileDialog: (name) => ipcRenderer.invoke('save-file-dialog', name),
   writeFile: (path, content) => ipcRenderer.invoke('write-file', path, content),
-  generateConflicts: (activeMods, gamePath) => ipcRenderer.invoke('generate-conflicts', activeMods, gamePath),
+  generateConflicts: (activeMods, gamePath, options) => ipcRenderer.invoke('generate-conflicts', activeMods, gamePath, options),
   invalidateConflictCache: () => ipcRenderer.invoke('invalidate-conflict-cache'),
   // Subscribe to progress from the worker process. Returns an unsubscribe function.
   onWorkerProgress: (callback) => {

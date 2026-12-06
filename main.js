@@ -289,8 +289,8 @@ ipcMain.handle('open-mods-folder', async (_event, gamePath) => {
 });
 
 // Conflict detection — runs in the worker so the window stays responsive
-ipcMain.handle('generate-conflicts', (event, activeMods, gamePath) => {
-  return callWorker('detect-conflicts', { activeMods, gamePath }, event.sender);
+ipcMain.handle('generate-conflicts', (event, activeMods, gamePath, options) => {
+  return callWorker('detect-conflicts', { activeMods, gamePath, options: options || {} }, event.sender);
 });
 
 // Drop cached conflict results (the renderer calls this after re-discovering mods)
