@@ -97,3 +97,18 @@ test('analizarOrden: cada fila trae su explicación clara y si se colocó sola',
   }
   assert.deepEqual(a.checklist, [], 'checklist "Antes de jugar" presente (vacía sin datos del Workshop)');
 });
+
+test('analizarOrden: si Steam limitó hace poco, no se le pregunta y se avisa', async () => {
+  const x = await instalacion();
+  const rutaWs = path.join(x.dirCache, '..', 'workshop.json');
+  fs.mkdirSync(path.dirname(rutaWs), { recursive: true });
+  fs.writeFileSync(rutaWs, JSON.stringify({ _meta: { limitadoHasta: Date.now() + 60_000 } }));
+  const fetchOriginal = globalThis.fetch;
+  globalThis.fetch = () => assert.fail('no debe llamar a Steam durante la pausa');
+  try {
+    const a = await ordenador.analizarOrden({ gamePath: x.juego, dirCache: x.dirCache, rutaOverrides: x.rutaOverrides });
+    assert.ok(a.avisos.some((v) => v.tipo === 'steam-limitado'));
+  } finally {
+    globalThis.fetch = fetchOriginal;
+  }
+});
