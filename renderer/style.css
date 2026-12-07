@@ -3136,6 +3136,9 @@ body.ordenador-abierto { overflow: hidden; }
 .ord-panel.hidden { display: none; }
 
 .ord-nota { color: var(--text-3); font-size: 12px; line-height: 1.5; margin: 6px 0; }
+.ord-explicacion { color: var(--text); font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
+.ord-ov-exportar { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.ord-ov-exportar .ord-nota { margin: 0; }
 .ord-texto-ok { color: var(--ok); }
 .ord-texto-warn { color: var(--warn); }
 .ord-mono { font-family: var(--mono); font-size: 11.5px; }

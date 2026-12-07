@@ -172,6 +172,19 @@ ipcMain.handle('ordenador-override', async (_event, clave, cambio) => ordenador.
 ipcMain.handle('ordenador-aplicar', (_event, { gamePath, lineas, ficha }) => ordenador.aplicarOrden(gamePath, lineas, ficha));
 ipcMain.handle('ordenador-respaldos', (_event, gamePath) => ordenador.listarRespaldos(gamePath));
 ipcMain.handle('ordenador-restaurar', (_event, gamePath, nombre) => ordenador.restaurar(gamePath, nombre));
+// "Export my decisions": overrides.json + the mod ids + what BEEP had suggested, to send back.
+ipcMain.handle('ordenador-exportar-decisiones', async (_event, detalle) => {
+  const fs = require('fs');
+  const datos = (await ordenador.nucleo()).leerOverrides(await rutaOverrides());
+  const informe = ordenador.informeDecisiones(datos, Array.isArray(detalle) ? detalle : [], { app: `BEEP Kenshi Mod Manager ${app.getVersion()}` });
+  const result = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: 'BEEP-mis-decisiones.json',
+    filters: [{ name: 'JSON', extensions: ['json'] }],
+  });
+  if (result.canceled || !result.filePath) return null;
+  fs.writeFileSync(result.filePath, `${JSON.stringify(informe, null, 2)}\n`, 'utf8');
+  return { filePath: result.filePath, decisiones: informe.decisiones.length };
+});
 
 // Mod Packs — stored alongside the app for portability
 const packsBasePath = app.isPackaged

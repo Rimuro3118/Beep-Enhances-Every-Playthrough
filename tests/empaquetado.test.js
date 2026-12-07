@@ -20,3 +20,12 @@ test('el paquete incluye lib, worker y el núcleo kenshi-sorter', () => {
   assert.ok(require('../package.json').dependencies['kenshi-sorter']);
   assert.ok(fs.existsSync(path.join(raiz, 'node_modules', 'kenshi-sorter', 'src', 'index.js')));
 });
+
+// main.js / preload.js are not loaded by any other test: a syntax error there only shows when the
+// app starts, so check them here.
+test('main.js, preload.js y los scripts del renderer compilan', () => {
+  const { execFileSync } = require('node:child_process');
+  for (const f of ['main.js', 'preload.js', 'worker/conflict-worker.js', 'renderer/app.js', 'renderer/ordenador.js']) {
+    execFileSync(process.execPath, ['--check', path.join(raiz, f)]);
+  }
+});

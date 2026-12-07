@@ -43,7 +43,7 @@ Reglas: nunca escribir mods.cfg sin confirmación; no hacer push; no pasar nada 
 3. Borrar el ordenador antiguo `lib/sorter/` (+ `tools/sorter/`) y sus pruebas.
 4. Los 9 idiomas restantes del panel Ordenador: pendiente (inglés como respaldo).
 
-### Bloque B — clasificador que entiende los mods solo
+### Bloque B — clasificador que entiende los mods solo (hecho; esperando revisión)
 1. Firmas por sección en secciones.json: campos que edita + archivos que trae (p. ej. wages/money → Economía: dinero; stock/listas de tienda → Economía: tiendas; animales/esqueletos → Animales; facciones con escuadrones → Facciones). Basadas en campos reales de gamedata.base y de los mods instalados.
 2. Explicación en lenguaje claro ("Cambia el dinero de 12 comerciantes → Economía (dinero)").
 3. Overhauls detectados por amplitud (muchos objetos de muchos tipos); anclajes por nombre solo de respaldo.

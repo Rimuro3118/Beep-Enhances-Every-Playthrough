@@ -416,7 +416,7 @@
   "ordenador.marcaOverride": "decisión tuya",
   "ordenador.marcaOverrideAyuda": "Tiene una decisión tuya guardada (pestaña «Tus decisiones»)",
   "ordenador.marcaConfirmar": "confirmar",
-  "ordenador.marcaConfirmarAyuda": "Confianza baja: se queda en su sitio hasta que confirmes la sección {seccion}",
+  "ordenador.marcaConfirmarAyuda": "Confianza baja y conflictos reales: se queda en su sitio hasta que confirmes la sección {seccion}",
   "ordenador.marcaAviso": "aviso",
   "ordenador.marcaRevisar": "revisar",
   "ordenador.revisarAyuda": "Mod nuevo sin clasificar: va al final hasta que lo revises",
@@ -444,7 +444,7 @@
   "ordenador.hermano_fix": "arreglo",
   "ordenador.fuente": "Fuente",
   "ordenador.fuenteGuias": "guías del Workshop",
-  "ordenador.motivos": "Por qué va aquí",
+  "ordenador.motivos": "Cómo se calculó la posición",
   "ordenador.opciones": "Las dos mejores secciones",
   "ordenador.puntos": "{n} pts",
   "ordenador.decisiones": "Tus decisiones para este mod",
@@ -510,5 +510,14 @@
   "ordenador.escritoColumnas": "mods.cfg escrito ({n} líneas; respaldo {respaldo}). Las columnas de BEEP no reproducen exactamente este orden: no uses «Guardar» sin revisarlas.",
   "ordenador.restaurado": "mods.cfg restaurado ({n} líneas). El anterior quedó en {respaldo}",
   "ordenador.sinRespaldos": "Sin respaldos",
-  "ordenador.respaldoOpcion": "{fecha} · {n} líneas"
+  "ordenador.respaldoOpcion": "{fecha} · {n} líneas",
+  "ordenador.marcaAuto": "automático",
+  "ordenador.marcaAutoAyuda": "Colocado automáticamente: confianza baja, pero sin conflictos reales, así que su posición no cambia nada en el juego",
+  "ordenador.porQue": "Por qué va aquí",
+  "ordenador.sugeriaBeep": "BEEP sugería: {texto}",
+  "ordenador.autoNota": "Colocado automáticamente: la confianza es baja, pero no tiene conflictos reales con otros mods, así que el orden no cambia el resultado en el juego.",
+  "ordenador.rAuto": "{n} colocados automáticamente",
+  "ordenador.exportarDecisiones": "Exportar mis decisiones",
+  "ordenador.exportarAyuda": "Guarda tus decisiones con los IDs de los mods y lo que BEEP había sugerido, para enviarlas como correcciones.",
+  "ordenador.exportadas": "{n} decisiones exportadas a {ruta}"
 }

@@ -416,7 +416,7 @@
   "ordenador.marcaOverride": "your decision",
   "ordenador.marcaOverrideAyuda": "Has a saved decision of yours (\"Your decisions\" tab)",
   "ordenador.marcaConfirmar": "confirm",
-  "ordenador.marcaConfirmarAyuda": "Low confidence: stays in place until you confirm section {seccion}",
+  "ordenador.marcaConfirmarAyuda": "Low confidence and real conflicts: stays in place until you confirm section {seccion}",
   "ordenador.marcaAviso": "warning",
   "ordenador.marcaRevisar": "review",
   "ordenador.revisarAyuda": "New unclassified mod: goes last until you review it",
@@ -444,7 +444,7 @@
   "ordenador.hermano_fix": "fix",
   "ordenador.fuente": "Source",
   "ordenador.fuenteGuias": "Workshop guides",
-  "ordenador.motivos": "Why it goes here",
+  "ordenador.motivos": "How the position was worked out",
   "ordenador.opciones": "The two best sections",
   "ordenador.puntos": "{n} pts",
   "ordenador.decisiones": "Your decisions for this mod",
@@ -510,5 +510,14 @@
   "ordenador.escritoColumnas": "mods.cfg written ({n} lines; backup {respaldo}). BEEP's columns do not reproduce this exact order: check them before using \"Save\".",
   "ordenador.restaurado": "mods.cfg restored ({n} lines). The previous one is in {respaldo}",
   "ordenador.sinRespaldos": "No backups",
-  "ordenador.respaldoOpcion": "{fecha} · {n} lines"
+  "ordenador.respaldoOpcion": "{fecha} · {n} lines",
+  "ordenador.marcaAuto": "automatic",
+  "ordenador.marcaAutoAyuda": "Placed automatically: low confidence, but no real conflicts, so its position changes nothing in the game",
+  "ordenador.porQue": "Why it goes here",
+  "ordenador.sugeriaBeep": "BEEP suggested: {texto}",
+  "ordenador.autoNota": "Placed automatically: confidence is low, but it has no real conflicts with other mods, so the order does not change the result in the game.",
+  "ordenador.rAuto": "{n} placed automatically",
+  "ordenador.exportarDecisiones": "Export my decisions",
+  "ordenador.exportarAyuda": "Saves your decisions with the mod ids and what BEEP had suggested, to send them as corrections.",
+  "ordenador.exportadas": "{n} decisions exported to {ruta}"
 }

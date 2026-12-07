@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('api', {
   ordenadorAplicar: (datos) => ipcRenderer.invoke('ordenador-aplicar', datos),
   ordenadorRespaldos: (gamePath) => ipcRenderer.invoke('ordenador-respaldos', gamePath),
   ordenadorRestaurar: (gamePath, nombre) => ipcRenderer.invoke('ordenador-restaurar', gamePath, nombre),
+  ordenadorExportarDecisiones: (detalle) => ipcRenderer.invoke('ordenador-exportar-decisiones', detalle),
   saveLoadOrder: (data) => ipcRenderer.invoke('save-load-order', data),
   getPacks: () => ipcRenderer.invoke('get-packs'),
   savePack: (pack) => ipcRenderer.invoke('save-pack', pack),

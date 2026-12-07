@@ -121,6 +121,7 @@
     if (crit.length) out.push(chip(crit.some((a) => a.tipo === 'padre-faltante') ? t('ordenador.marcaFaltaPadre') : t('ordenador.marcaCritico'), 'crit', crit.map((a) => a.texto).join('\n')));
     if (d.override) out.push(chip(t('ordenador.marcaOverride'), 'warn', t('ordenador.marcaOverrideAyuda')));
     if (d.seccionSugerida && !d.override) out.push(chip(t('ordenador.marcaConfirmar'), 'warn', t('ordenador.marcaConfirmarAyuda', { seccion: d.seccionSugerida })));
+    else if (d.automatico) out.push(chip(t('ordenador.marcaAuto'), 'neutro', t('ordenador.marcaAutoAyuda')));
     else if (av.some((a) => a.nivel === 'aviso')) out.push(chip(t('ordenador.marcaAviso'), 'warn', av.filter((a) => a.nivel === 'aviso').map((a) => a.texto).join('\n')));
     if (d.revisar && !d.seccionSugerida) out.push(chip(t('ordenador.marcaRevisar'), 'warn', t('ordenador.revisarAyuda')));
     if (d.cambiadoDesdeUltimoAnalisis) out.push(chip(t('ordenador.marcaCambiado'), 'neutro', t('ordenador.marcaCambiadoAyuda')));
@@ -242,6 +243,13 @@
     if (!d.seccion && d.seccionSugerida) cab.append(chip(t('ordenador.sinConfirmar'), 'warn'));
     else if (d.seccionHeredada && !d.seccion) cab.append(chip(t('ordenador.heredada'), 'neutro', t('ordenador.heredadaAyuda')));
     cont.append(cab);
+
+    // Plain-language reason: what BEEP detected -> where it goes (and what it suggested before your decision).
+    if (d.explicacion) {
+      cont.append(el('h4', 'ord-subtitulo', t('ordenador.porQue')), el('p', 'ord-explicacion', d.explicacion));
+      if (d.override && d.sugerencia && d.sugerencia.explicacion && d.sugerencia.seccion !== d.seccion) cont.append(el('p', 'ord-nota', t('ordenador.sugeriaBeep', { texto: d.sugerencia.explicacion })));
+      if (d.automatico) cont.append(el('p', 'ord-nota', t('ordenador.autoNota')));
+    }
 
     const datos = el('dl', 'ord-datos');
     const fila = (k, v, mono) => {
@@ -486,6 +494,9 @@ ${p.b}`;
     $('ord-n-overrides').textContent = claves.length ? String(claves.length) : '';
     if (!informe) return;
     cont.append(el('p', 'ord-nota', t('ordenador.overridesAyuda')));
+    const exp = el('div', 'ord-ov-exportar');
+    exp.append(boton(t('ordenador.exportarDecisiones'), null, exportarDecisiones), el('span', 'ord-nota', t('ordenador.exportarAyuda')));
+    cont.append(exp);
     if (!claves.length) {
       cont.append(el('p', 'ord-nota', t('ordenador.sinOverrides')));
       return;
@@ -515,6 +526,16 @@ ${p.b}`;
     cont.append(ul);
   }
 
+  async function exportarDecisiones() {
+    try {
+      const detalle = informe.detalle.map((d) => ({ clave: d.clave, archivo: d.archivo, workshopId: d.workshopId, titulo: d.titulo, sugerencia: d.sugerencia }));
+      const r = await window.api.ordenadorExportarDecisiones(detalle);
+      if (r) ponerEstado(t('ordenador.exportadas', { n: r.decisiones, ruta: r.filePath }));
+    } catch (err) {
+      ponerEstado(limpiarError(err), 'error');
+    }
+  }
+
   // ---------- summary strip and footer ----------
   function pintarResumen() {
     const barra = $('ord-resumen');
@@ -528,6 +549,8 @@ ${p.b}`;
     item(t('ordenador.rMueven', { n: dif.movidos.length }), dif.movidos.length ? null : 'ok');
     if (dif.activados.length) item(t('ordenador.rActivados', { n: dif.activados.length }), 'warn');
     if (bajas) item(t('ordenador.rConfirmar', { n: bajas }), 'warn');
+    const auto = informe.detalle.filter((d) => d.automatico).length;
+    if (auto) item(t('ordenador.rAuto', { n: auto }));
     if (criticos) item(t('ordenador.rCriticos', { n: criticos }), 'crit');
     if (informe.conflictos) {
       const r = informe.conflictos.propuesto.resumen;

@@ -75,3 +75,24 @@ test('aplicarOrden exige el código; escribe con respaldo y se puede restaurar',
   assert.equal(rest.lineas, 3);
   assert.equal(fs.readFileSync(x.cfg, 'utf8'), 'Armaduras patch.mod\r\nArmaduras.mod\r\nPeinados.mod\r\n');
 });
+
+test('informeDecisiones: decisión, ids y lo que BEEP sugería; claves sin análisis se conservan', () => {
+  const overrides = { mods: { 123: { seccion: '5.1' }, 'local.mod': { despuesDe: ['x.mod'] } } };
+  const detalle = [{ clave: '123', archivo: 'A.mod', workshopId: '123', titulo: 'A', sugerencia: { seccion: '7.1', confianza: 'baja', explicacion: 'Crea 3 armaduras → Armaduras' } }];
+  const r = ordenador.informeDecisiones(overrides, detalle, { app: 'BEEP test', fecha: 'F' });
+  assert.equal(r.formato, 'beep-decisiones');
+  assert.deepEqual(r.decisiones, [
+    { clave: '123', workshopId: '123', archivo: 'A.mod', titulo: 'A', decision: { seccion: '5.1' }, sugerenciaBEEP: { seccion: '7.1', confianza: 'baja', explicacion: 'Crea 3 armaduras → Armaduras' } },
+    { clave: 'local.mod', workshopId: null, archivo: 'local.mod', titulo: null, decision: { despuesDe: ['x.mod'] }, sugerenciaBEEP: null },
+  ]);
+});
+
+test('analizarOrden: cada fila trae su explicación clara y si se colocó sola', async () => {
+  const x = await instalacion();
+  const a = await ordenador.analizarOrden({ gamePath: x.juego, dirCache: x.dirCache, rutaOverrides: x.rutaOverrides, red: false });
+  for (const d of a.detalle) {
+    assert.equal(typeof d.explicacion, 'string');
+    assert.match(d.explicacion, / → /);
+    assert.equal(typeof d.automatico, 'boolean');
+  }
+});
