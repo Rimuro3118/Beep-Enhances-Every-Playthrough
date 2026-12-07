@@ -31,6 +31,7 @@ npm run build          # build Windows (dist/win-unpacked)
 - Verificar la UI uno mismo lanzando Electron con `--remote-debugging-port` y un cliente CDP, sin escribir la config real del usuario.
 - Commits por bloque lógico en `mejoras`; nunca push sin que el usuario lo pida.
 - Datos pesados (listas de ~700 mods, logs, colecciones de Steam): NO leerlos en el chat. Procesarlos con los scripts deterministas de `C:\Proyectos\mi-sistema` (salida JSON en `data/out/`) y leer solo el resumen.
+- Steam: solo la Web API (GetPublishedFileDetails/GetCollectionDetails en lotes de 100), nunca páginas HTML; ≥2 s entre peticiones; ante 429 o «demasiadas solicitudes» esperar 30 s/1 min/2 min (3 intentos) y parar avisando; caché de una semana salvo que el usuario pida refrescar.
 - Ordenador: el núcleo es el paquete `kenshi-sorter` (`file:../kenshi-sorter`, ESM) usado vía `lib/ordenador.js`. Ver memoria `beep-plan-ordenador`.
 
 ## Pendientes (rama `ui-ordenador-wip`; detenerse al final de cada bloque para revisión)
