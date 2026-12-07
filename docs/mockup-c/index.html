@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEEP · propuesta de rediseño (Bloque C)</title>
+<style>
+:root {
+  --suelo: #1c1f23;      /* carbón pizarra: suelo de la app */
+  --capa: #23272c;       /* paneles */
+  --capa-2: #2a2f35;     /* filas elevadas, campos */
+  --linea: #353b42;
+  --linea-suave: #2c3137;
+  --texto: #e7e3da;      /* blanco cálido, nunca puro */
+  --texto-2: #aeb3b9;
+  --texto-3: #81878e;
+  --ambar: #d6a24a;      /* avisos y decisiones */
+  --ambar-fondo: #3a3123;
+  --terracota: #cf8063;  /* críticos */
+  --terracota-fondo: #3b2a24;
+  --salvia: #93b38e;     /* resuelto, listo */
+  --salvia-fondo: #263127;
+  --seleccion: #2f3a45;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+  --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r: 6px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { background: #111315; color: var(--texto); font: 13px/1.45 var(--ui); font-variant-numeric: tabular-nums; }
+::selection { background: #4a5663; color: var(--texto); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ambar); outline-offset: 2px; }
+svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- maqueta: selector de vistas (fuera de la app) ---------- */
+.maqueta-barra { display: flex; gap: 6px; align-items: center; padding: 10px 16px; color: var(--texto-3); font-size: 12px; }
+.maqueta-barra a { color: var(--texto-2); text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid #2a2e33; }
+.maqueta-barra a[aria-current="page"] { color: var(--texto); border-color: #4b525a; }
+.maqueta-barra span { margin-left: auto; }
+
+/* ---------- ventana de la app ---------- */
+.app { height: calc(100vh - 46px); min-height: 640px; margin: 0 16px 16px; background: var(--suelo); border: 1px solid #2b2f34; border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: 52px 1fr 30px; position: relative; }
+
+.cabecera { display: grid; grid-template-columns: auto minmax(220px, 420px) 1fr; align-items: center; gap: 18px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--linea); background: var(--capa); }
+.marca { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.marca b { font-weight: 650; letter-spacing: .01em; }
+.marca .perfil { color: var(--texto-3); font-size: 12px; }
+.marca .logo { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(160deg, #6d5a3e, #3d3428); display: grid; place-items: center; font: 700 11px var(--mono); color: #f0d9a8; }
+.buscar { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: var(--r); background: var(--suelo); border: 1px solid var(--linea); color: var(--texto-3); }
+.buscar span { flex: 1; }
+kbd { font: 11px var(--mono); color: var(--texto-2); border: 1px solid var(--linea); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--capa-2); }
+.acciones { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: var(--r); border: 1px solid var(--linea); background: var(--capa-2); cursor: pointer; white-space: nowrap; font-weight: 550; }
+.btn:hover { border-color: #4b535c; }
+.btn-principal { background: var(--texto); color: #1c1f23; border-color: var(--texto); }
+.btn-principal:hover { background: #fff8ea; }
+.btn-jugar { background: var(--salvia); color: #17201a; border-color: var(--salvia); }
+.btn-icono { width: 32px; padding: 0; justify-content: center; color: var(--texto-2); }
+.btn .cuenta { font: 11px var(--mono); padding: 0 6px; border-radius: 999px; background: var(--ambar-fondo); color: var(--ambar); }
+.sep-v { width: 1px; height: 22px; background: var(--linea); margin: 0 4px; }
+
+.pie { display: flex; align-items: center; gap: 16px; padding: 0 14px; border-top: 1px solid var(--linea); background: var(--capa); color: var(--texto-3); font-size: 12px; }
+.pie .critico { color: var(--terracota); }
+.pie .ambar { color: var(--ambar); }
+.pie .dcha { margin-left: auto; font-family: var(--mono); font-size: 11px; }
+.punto { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: 1px; background: currentColor; }
+
+/* ---------- vista principal ---------- */
+.cuerpo { display: grid; grid-template-columns: 236px minmax(0, 1fr) 30px 352px; min-height: 0; }
+.indice { border-right: 1px solid var(--linea); overflow: auto; padding: 14px 10px 14px 12px; }
+.indice h2, .detalle h2, .panel h2 { margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
+.sec { display: grid; grid-template-columns: 34px 1fr auto; gap: 6px; align-items: center; height: 28px; padding: 0 6px; border-radius: 5px; color: var(--texto-2); cursor: pointer; }
+.sec:hover { background: var(--capa-2); }
+.sec.activa { background: var(--seleccion); color: var(--texto); }
+.sec .cod { font: 11.5px var(--mono); color: var(--texto-3); }
+.sec .n { font: 11px var(--mono); color: var(--texto-3); }
+.sec .barra { height: 3px; border-radius: 2px; background: #4a525b; margin-top: 2px; }
+.sec .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vacias { margin: 10px 6px 0; padding-top: 10px; border-top: 1px dashed var(--linea); color: var(--texto-3); font-size: 12px; }
+.vacias b { font-weight: 550; color: var(--texto-2); }
+.vacias .codigos { font: 11.5px var(--mono); margin-top: 4px; line-height: 1.7; }
+
+.lista { overflow: auto; min-width: 0; }
+.grupo-cab { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 10px; padding: 12px 16px 6px; background: var(--suelo); border-bottom: 1px solid var(--linea-suave); }
+.grupo-cab .cod { font: 600 12px var(--mono); color: var(--texto-2); }
+.grupo-cab .nom { font-weight: 600; }
+.grupo-cab .n { color: var(--texto-3); font-size: 12px; }
+.hueco { display: flex; align-items: center; gap: 10px; height: 26px; padding: 0 16px; color: var(--texto-3); font-size: 12px; }
+.hueco::before, .hueco::after { content: ""; height: 1px; flex: 1; background: repeating-linear-gradient(90deg, var(--linea) 0 4px, transparent 4px 8px); }
+.hueco::before { flex: 0 0 18px; }
+.hueco .cod { font-family: var(--mono); }
+.fila { display: grid; grid-template-columns: 38px 18px minmax(0, 1fr) auto; gap: 10px; align-items: center; height: 36px; padding: 0 16px 0 10px; border-bottom: 1px solid var(--linea-suave); }
+.fila:hover { background: #22262b; }
+.fila.sel { background: var(--seleccion); box-shadow: inset 2px 0 0 var(--texto-2); }
+.fila .pos { font: 11.5px var(--mono); color: var(--texto-3); text-align: right; }
+.fila .caja { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid #6f777f; display: grid; place-items: center; }
+.fila .caja.on { background: var(--texto-2); border-color: var(--texto-2); }
+.fila .caja.on::after { content: ""; width: 7px; height: 4px; border: solid #1c1f23; border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+.fila .nombre { min-width: 0; display: flex; gap: 10px; align-items: baseline; }
+.fila .archivo { font: 12.5px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fila .titulo { color: var(--texto-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fila .sub { padding-left: 14px; position: relative; }
+.fila .sub::before { content: ""; position: absolute; left: 2px; top: -8px; width: 7px; height: 14px; border: solid var(--linea); border-width: 0 0 1px 1px; }
+.marcas { display: flex; gap: 6px; }
+.chip { font-size: 11px; line-height: 18px; padding: 0 7px; border-radius: 4px; white-space: nowrap; border: 1px solid transparent; }
+.chip-critico { color: var(--terracota); background: var(--terracota-fondo); }
+.chip-ambar { color: var(--ambar); background: var(--ambar-fondo); }
+.chip-salvia { color: var(--salvia); background: var(--salvia-fondo); }
+.chip-neutro { color: var(--texto-2); border-color: var(--linea); }
+
+/* regla: la firma. Todo el orden de carga en una tira; marcas de estado y arcos de conflicto */
+.regla { position: relative; border-left: 1px solid var(--linea); border-right: 1px solid var(--linea); background: #1f2226; }
+.regla svg { position: absolute; inset: 8px 0; width: 100%; height: calc(100% - 16px); }
+
+.detalle { border-left: 0; overflow: auto; padding: 16px 18px; background: var(--capa); }
+.detalle .arch { font: 600 14px var(--mono); word-break: break-all; }
+.detalle .tit { color: var(--texto-3); margin-top: 2px; }
+.porque { margin: 16px 0; padding: 12px 14px; border-radius: var(--r); background: var(--capa-2); border: 1px solid var(--linea); }
+.porque h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
+.porque p { margin: 0; font-size: 14px; }
+.porque p em { font-style: normal; color: var(--texto-3); }
+.porque .nota { margin-top: 8px; font-size: 12px; color: var(--ambar); display: flex; gap: 6px; align-items: center; }
+.hechos { display: grid; grid-template-columns: 112px 1fr; gap: 7px 10px; margin: 0; font-size: 12.5px; }
+.hechos dt { color: var(--texto-3); }
+.hechos dd { margin: 0; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.detalle .botones { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+/* menú Herramientas */
+.menu { position: absolute; top: 46px; right: 52px; width: 520px; padding: 14px; border-radius: 8px; background: #262a30; border: 1px solid #3c434b; box-shadow: 0 12px 32px -6px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.3); display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; z-index: 20; }
+.menu h4 { margin: 8px 8px 4px; font-size: 11.5px; font-weight: 600; color: var(--texto-3); }
+.menu .item { display: flex; align-items: center; gap: 9px; height: 30px; padding: 0 8px; border-radius: 5px; cursor: pointer; }
+.menu .item:hover, .menu .item.foco { background: var(--seleccion); }
+.menu .item .k { margin-left: auto; }
+
+/* ---------- vista Ordenador ---------- */
+.ord { display: grid; grid-template-columns: minmax(0, 1fr) 30px 372px; min-height: 0; position: relative; }
+.ord-principal { display: grid; grid-template-rows: auto auto 1fr; min-height: 0; min-width: 0; }
+.ord-cab { display: flex; align-items: center; gap: 14px; padding: 14px 18px 12px; border-bottom: 1px solid var(--linea); }
+.ord-cab h1 { margin: 0; font-size: 17px; font-weight: 650; }
+.ord-cab .frase { color: var(--texto-2); }
+.ord-cab .frase b { color: var(--texto); font-weight: 600; }
+.segmento { margin-left: auto; display: inline-flex; padding: 2px; border-radius: 7px; background: var(--suelo); border: 1px solid var(--linea); }
+.segmento button { border: 0; background: none; height: 26px; padding: 0 12px; border-radius: 5px; color: var(--texto-2); cursor: pointer; }
+.segmento button[aria-pressed="true"] { background: var(--capa-2); color: var(--texto); box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.ord-filtros { display: flex; gap: 8px; align-items: center; padding: 8px 18px; border-bottom: 1px solid var(--linea-suave); color: var(--texto-3); font-size: 12px; }
+.filtro { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--linea); background: none; color: var(--texto-2); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.filtro[aria-pressed="true"] { border-color: #59626b; color: var(--texto); background: var(--capa-2); }
+
+.antesdespues { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); overflow: auto; min-height: 0; position: relative; }
+.col h3 { position: sticky; top: 0; z-index: 2; margin: 0; padding: 10px 14px 8px; font-size: 12px; font-weight: 600; color: var(--texto-2); background: var(--suelo); border-bottom: 1px solid var(--linea-suave); }
+.ad { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 28px; padding: 0 12px; font: 12px var(--mono); color: var(--texto-2); }
+.ad .p { color: var(--texto-3); text-align: right; font-size: 11px; }
+.ad span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad.mueve { color: var(--texto); background: #262b30; }
+.ad.sel { background: var(--seleccion); color: var(--texto); }
+.ad.sec-cab { color: var(--texto-3); font: 600 11px var(--ui); height: 24px; padding-top: 6px; }
+.ad.sec-cab .p { font-family: var(--mono); }
+.ad .flecha { font: 11px var(--mono); color: var(--texto-2); }
+.enlaces { position: relative; }
+.enlaces svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.soltar { margin: 2px 12px; height: 28px; white-space: nowrap; overflow: hidden; border: 1.5px dashed var(--ambar); border-radius: 5px; background: var(--ambar-fondo); color: var(--ambar); display: flex; align-items: center; gap: 8px; padding: 0 10px; font: 12px var(--ui); }
+.arrastrando { position: absolute; z-index: 5; width: 300px; height: 30px; display: flex; gap: 8px; align-items: center; padding: 0 10px; border-radius: 5px; background: #3a414a; border: 1px solid #5b646e; box-shadow: 0 10px 24px -6px rgba(0,0,0,.6); font: 12px var(--mono); transform: rotate(-1.2deg); }
+
+.panel { overflow: auto; padding: 16px 18px; background: var(--capa); }
+.panel .arch { font: 600 14px var(--mono); }
+.pasos { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.pasos li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--linea); background: var(--capa-2); }
+.pasos li .caja { width: 15px; height: 15px; border: 1.5px solid #6f777f; border-radius: 3px; flex: none; margin-top: 2px; }
+.aviso { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--linea-suave); font-size: 12.5px; }
+.aviso .nivel { font-size: 11.5px; }
+.ord-pie { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--linea); background: var(--capa); }
+
+/* experto */
+.evidencia { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.evidencia th { text-align: left; font-weight: 600; color: var(--texto-3); padding: 6px 4px; border-bottom: 1px solid var(--linea); }
+.evidencia td { padding: 6px 4px; border-bottom: 1px solid var(--linea-suave); vertical-align: top; }
+.evidencia td.num { font-family: var(--mono); text-align: right; }
+.medidor { height: 5px; border-radius: 3px; background: var(--linea); margin-top: 5px; }
+.medidor i { display: block; height: 100%; border-radius: 3px; background: var(--texto-2); }
+.mapa { position: relative; margin: 0; padding: 14px 18px; overflow: auto; }
+.mapa svg text { font: 11px var(--mono); fill: var(--texto-2); }
+
+/* paleta Ctrl+K */
+.velo { position: absolute; inset: 0; background: rgba(14, 16, 18, .5); z-index: 30; display: none; }
+.paleta { position: absolute; top: 84px; left: 50%; width: 600px; margin-left: -300px; z-index: 31; border-radius: 10px; background: #262a30; border: 1px solid #424a53; box-shadow: 0 24px 60px -12px rgba(0,0,0,.65); overflow: hidden; display: none; }
+.app.con-paleta .velo, .app.con-paleta .paleta { display: block; }
+.paleta .entrada { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--linea); font-size: 15px; }
+.paleta .entrada .caret { width: 1.5px; height: 18px; background: var(--ambar); margin-left: -8px; }
+.paleta .res { padding: 6px; max-height: 340px; overflow: auto; }
+.paleta .res h4 { margin: 6px 10px 4px; font-size: 11.5px; font-weight: 600; color: var(--texto-3); }
+.paleta .op { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 6px; }
+.paleta .op.foco { background: var(--seleccion); }
+.paleta .op .m { font-family: var(--mono); font-size: 12px; color: var(--texto-2); margin-left: auto; }
+.paleta .op b { font-weight: 600; color: var(--ambar); }
+.paleta .ayuda { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--linea); color: var(--texto-3); font-size: 11.5px; }
+
+.vista { display: none; }
+.vista.activa { display: grid; }
+
+@media (max-width: 1260px) {
+  .cuerpo { grid-template-columns: minmax(0, 1fr) 30px 312px; }
+  .indice { display: none; }
+  .ord { grid-template-columns: minmax(0, 1fr) 30px 318px; }
+  .antesdespues { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); }
+  .cabecera { grid-template-columns: auto minmax(160px, 1fr) auto; }
+  .btn .txt-largo { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<nav class="maqueta-barra" aria-label="Vistas de la maqueta">
+  <a href="#principal">1 · Principal</a>
+  <a href="#herramientas">2 · Menú Herramientas</a>
+  <a href="#ordenador">3 · Ordenador (simple)</a>
+  <a href="#experto">4 · Ordenador (experto) + Ctrl+K</a>
+  <span>Maqueta estática con tus 31 mods reales · no es la app</span>
+</nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-orden" viewBox="0 0 16 16"><path d="M3 4h7M3 8h5M3 12h3M12 3v10M10 11l2 2 2-2"/></symbol>
+  <symbol id="i-guardar" viewBox="0 0 16 16"><path d="M3 2.5h8l2.5 2.5v8.5h-10.5z"/><path d="M5.5 2.5v3h5v-3M5 13.5v-4h6v4"/></symbol>
+  <symbol id="i-jugar" viewBox="0 0 16 16"><path d="M5 3.2v9.6l7.5-4.8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2l3 3"/></symbol>
+  <symbol id="i-herr" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/><circle cx="5.5" cy="4" r="1.3" fill="#23272c"/><circle cx="10.5" cy="8" r="1.3" fill="#23272c"/><circle cx="7" cy="12" r="1.3" fill="#23272c"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 16 16"><path d="M8 2.5l6 10.5H2z"/><path d="M8 6.5v3M8 11.2v.3"/></symbol>
+  <symbol id="i-mano" viewBox="0 0 16 16"><path d="M5 8V3.8a1 1 0 0 1 2 0V7M7 7V2.8a1 1 0 0 1 2 0V7M9 7V3.8a1 1 0 0 1 2 0v4.5M11 6.5a1 1 0 0 1 2 0V10a4 4 0 0 1-4 4H8.5a4 4 0 0 1-3.2-1.6L3 9.2a1 1 0 0 1 1.6-1.2L5 8.6"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 16 16"><path d="M3 8h10M9.5 4.5L13 8l-3.5 3.5"/></symbol>
+  <symbol id="i-carpeta" viewBox="0 0 16 16"><path d="M2 4.5h4.5l1.5 1.5H14v6.5H2z"/></symbol>
+  <symbol id="i-enlace" viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M5 7.5L3.8 8.7a2.5 2.5 0 0 0 3.5 3.5L8.5 11M11 8.5l1.2-1.2a2.5 2.5 0 0 0-3.5-3.5L7.5 5"/></symbol>
+  <symbol id="i-io" viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M3 12.5h10"/></symbol>
+  <symbol id="i-red" viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="7" cy="12" r="1.6"/><path d="M5.5 4.3l5 .6M4.7 5.4l1.6 5M11.2 6.4l-3.4 4.4"/></symbol>
+  <symbol id="i-libro" viewBox="0 0 16 16"><path d="M3 3h4a1.5 1.5 0 0 1 1 .5 1.5 1.5 0 0 1 1-.5h4v9.5H9a1 1 0 0 0-1 .5 1 1 0 0 0-1-.5H3z"/></symbol>
+  <symbol id="i-recargar" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 16 16"><path d="M8 14v-4M5 10h6l-1-3V3.5H6V7z"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="cabecera">
+    <div class="marca"><span class="logo">B</span><b>BEEP</b><span class="perfil">Kenshi · 31 mods activos</span></div>
+    <div class="buscar" role="button" tabindex="0" data-abre-paleta><svg class="i"><use href="#i-buscar"/></svg><span>Buscar mods y acciones</span><kbd>Ctrl K</kbd></div>
+    <div class="acciones">
+      <button class="btn btn-principal"><svg class="i"><use href="#i-orden"/></svg>Ordenar</button>
+      <button class="btn"><svg class="i"><use href="#i-guardar"/></svg>Guardar orden<span class="cuenta">4</span></button>
+      <button class="btn btn-jugar"><svg class="i"><use href="#i-jugar"/></svg>Jugar</button>
+      <span class="sep-v"></span>
+      <button class="btn" id="btn-herr"><svg class="i"><use href="#i-herr"/></svg><span class="txt-largo">Herramientas</span></button>
+      <button class="btn btn-icono" aria-label="Ajustes"><svg class="i"><use href="#i-ajustes"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ===== VISTA PRINCIPAL ===== -->
+  <main class="cuerpo vista" id="v-principal">
+    <nav class="indice" aria-label="Secciones">
+      <h2>Orden de carga</h2>
+      <div id="indice"></div>
+      <div class="vacias"><b>Sin mods (5)</b><div class="codigos">1.1 · 1.2 · 2 · 6 · 7.3</div><div>Se muestran como una línea en la lista; no ocupan columnas.</div></div>
+    </nav>
+    <section class="lista" id="lista" aria-label="Mods"></section>
+    <div class="regla" title="Todo el orden de un vistazo: clic para saltar"><svg id="regla-p" preserveAspectRatio="none"></svg></div>
+    <aside class="detalle">
+      <div class="arch">KillerRobot.mod</div>
+      <div class="tit">Mech-Husk Subjects (new animal race) · <span class="mono">3820786403</span></div>
+      <div class="porque">
+        <h3>Por qué va aquí</h3>
+        <p>Crea 13 animales <em>→</em> Animales (4.3)</p>
+        <div class="nota"><svg class="i"><use href="#i-pin"/></svg>Lo elegiste tú; BEEP sugería lo mismo.</div>
+      </div>
+      <dl class="hechos">
+        <dt>Posición</dt><dd class="mono">4 de 31</dd>
+        <dt>Requisitos</dt><dd>Ninguno</dd>
+        <dt>Conflictos</dt><dd><span class="chip chip-salvia">sin conflictos</span></dd>
+        <dt>Antes de jugar</dt><dd>Importar la partida <span style="color:var(--texto-3)">(lo pide su descripción)</span></dd>
+        <dt>Actualizado</dt><dd class="mono">2026-11-08</dd>
+      </dl>
+      <div class="botones">
+        <button class="btn">Página del Workshop</button>
+        <button class="btn">Cambiar sección</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===== VISTA ORDENADOR ===== -->
+  <main class="ord vista" id="v-ordenador">
+    <div class="ord-principal">
+      <div class="ord-cab">
+        <h1>Propuesta de orden</h1>
+        <span class="frase">Se mueven <b>4 mods</b>. Antes de jugar: <b style="color:var(--terracota)">5 críticos</b> y 1 paso.</span>
+        <div class="segmento" role="group" aria-label="Modo"><button aria-pressed="true" data-modo="simple">Simple</button><button aria-pressed="false" data-modo="experto">Experto</button></div>
+      </div>
+      <div class="ord-filtros" id="filtros-simple">
+        <button class="filtro" aria-pressed="true">Todo</button>
+        <button class="filtro">Solo lo que se mueve <span class="mono">4</span></button>
+        <button class="filtro">Por confirmar <span class="mono">0</span></button>
+        <button class="filtro">Colocados solos <span class="mono">4</span></button>
+        <span style="margin-left:auto">Arrastra un mod a otra sección para decidir tú</span>
+      </div>
+      <div class="antesdespues" id="ad">
+        <div class="col"><h3>Antes · tu mods.cfg</h3><div id="col-antes"></div></div>
+        <div class="enlaces"><svg id="enlaces" preserveAspectRatio="none"></svg></div>
+        <div class="col" style="position:relative"><h3>Después · propuesta de BEEP</h3><div id="col-despues"></div></div>
+      </div>
+    </div>
+    <div class="regla"><svg id="regla-o" preserveAspectRatio="none"></svg></div>
+    <aside class="panel" id="panel-simple">
+      <div class="arch">FogHorrors.mod</div>
+      <div class="tit" style="color:var(--texto-3)">Fog Horrors · <span class="mono">28 → 5</span></div>
+      <div class="porque">
+        <h3>Por qué va aquí</h3>
+        <p>Crea 1 animal <em>→</em> Animales (4.3)</p>
+        <div class="nota" style="color:var(--texto-3)">Confianza media. ¿No te convence? Arrástralo a otra sección o pulsa <kbd>Ctrl K</kbd> → «Mover a sección».</div>
+      </div>
+      <h2>Antes de jugar</h2>
+      <ul class="pasos">
+        <li><span class="caja"></span><span>Importa la partida (o empieza una nueva). Lo piden <span class="mono">KillerRobot</span>, <span class="mono">The Arachnids Faction</span>, <span class="mono">OroborosArmor</span> y <span class="mono">Hiver_Expansion</span>.</span></li>
+      </ul>
+      <h2 style="margin-top:18px">Avisos</h2>
+      <div class="aviso"><span class="nivel" style="color:var(--terracota)">crítico</span><span><span class="mono">OroborosArmor.mod</span> necesita «OuroTech Robots» (Workshop), que no está instalado.</span></div>
+      <div class="aviso"><span class="nivel" style="color:var(--terracota)">crítico</span><span><span class="mono">Mist Ghoul Faction.mod</span> requiere <span class="mono">Mist Ghouls.mod</span>, que no está instalado.</span></div>
+      <div class="aviso"><span class="nivel" style="color:var(--terracota)">crítico</span><span><span class="mono">SE BUSCA_Wanted_ES.mod</span> requiere <span class="mono">WANTED.mod</span> y <span class="mono">Zombie Land.mod</span>.</span></div>
+      <div class="aviso"><span class="nivel" style="color:var(--ambar)">aviso</span><span>3 conflictos entre los mods «shops have more»: el último gana.</span></div>
+    </aside>
+    <aside class="panel" id="panel-experto" hidden>
+      <div class="arch">shops have more blueprint +.mod</div>
+      <div class="tit" style="color:var(--texto-3)">posición <span class="mono">27</span> · decisión tuya: sección 10</div>
+      <div class="porque">
+        <h3>Por qué va aquí</h3>
+        <p>Lo elegiste tú <em>→</em> Economía (10)</p>
+        <div class="nota" style="color:var(--texto-3)">BEEP sugería 10.1 Economía (tiendas): cambia lo que venden 59 comerciantes.</div>
+      </div>
+      <h2>Cómo se calculó</h2>
+      <table class="evidencia">
+        <thead><tr><th>Sección</th><th>Prueba</th><th style="text-align:right">Puntos</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">10.1</td><td>Firma: <span class="mono">vendors</span>, <span class="mono">VENDOR_LIST</span> en 59 registros<div class="medidor"><i style="width:92%"></i></div></td><td class="num">46</td></tr>
+          <tr><td class="mono">10.2</td><td>Firma: <span class="mono">money item</span> en 6 registros<div class="medidor"><i style="width:18%"></i></div></td><td class="num">9</td></tr>
+          <tr><td class="mono">7.5</td><td>Palabras del título: «blueprint»<div class="medidor"><i style="width:8%"></i></div></td><td class="num">4</td></tr>
+        </tbody>
+      </table>
+      <h2 style="margin-top:18px">Conflictos de campo</h2>
+      <div class="aviso"><span class="nivel" style="color:var(--ambar)">ámbar</span><span>Con <span class="mono">shops have more items +.mod</span>: 41 campos de <span class="mono">VENDOR_LIST</span>. Gana el que carga después.</span></div>
+      <div class="aviso"><span class="nivel" style="color:var(--ambar)">ámbar</span><span>Con <span class="mono">shops have more money.mod</span>: 6 campos <span class="mono">money</span>.</span></div>
+      <div class="aviso"><span class="nivel" style="color:var(--texto-3)">intenc.</span><span>921 pares parecen intencionales (parches, traducciones): ocultos.</span></div>
+    </aside>
+    <div class="arrastrando" id="fantasma" style="display:none"><svg class="i"><use href="#i-mano"/></svg>FogHorrors.mod<span class="chip chip-ambar" style="margin-left:auto">Tu decisión: 4.3</span></div>
+  </main>
+
+  <footer class="pie">
+    <span class="critico"><span class="punto"></span>5 críticos</span>
+    <span class="ambar"><span class="punto"></span>3 conflictos</span>
+    <span>4 colocados automáticamente</span>
+    <span class="dcha">respaldo 2026-12-06 15:36 · código 0df570115d</span>
+  </footer>
+
+  <div class="menu" id="menu" hidden>
+    <div><h4>Orden</h4>
+      <div class="item"><svg class="i"><use href="#i-io"/></svg>Exportar para IA</div>
+      <div class="item"><svg class="i"><use href="#i-io"/></svg>Importar orden de IA</div>
+      <div class="item"><svg class="i"><use href="#i-recargar"/></svg>Restaurar un respaldo</div>
+      <h4>Lista</h4>
+      <div class="item"><svg class="i"><use href="#i-io"/></svg>Exportar lista</div>
+      <div class="item"><svg class="i"><use href="#i-io"/></svg>Importar lista</div>
+      <div class="item"><svg class="i"><use href="#i-pin"/></svg>Exportar mis decisiones</div>
+      <h4>Ayuda</h4>
+      <div class="item"><svg class="i"><use href="#i-libro"/></svg>Tutorial</div>
+      <div class="item"><svg class="i"><use href="#i-libro"/></svg>Guía de modding</div>
+    </div>
+    <div><h4>Conflictos</h4>
+      <div class="item foco"><svg class="i"><use href="#i-red"/></svg>Verificar conflictos<kbd class="k">F6</kbd></div>
+      <div class="item"><svg class="i"><use href="#i-red"/></svg>Mapa de conflictos</div>
+      <div class="item"><svg class="i"><use href="#i-io"/></svg>Exportar informe</div>
+      <h4>Archivos</h4>
+      <div class="item"><svg class="i"><use href="#i-carpeta"/></svg>Abrir carpeta de mods</div>
+      <div class="item"><svg class="i"><use href="#i-enlace"/></svg>Enlazar / desenlazar mods</div>
+      <div class="item"><svg class="i"><use href="#i-libro"/></svg>Editor FCS</div>
+      <div class="item"><svg class="i"><use href="#i-carpeta"/></svg>Configurar carpetas</div>
+      <h4>Workshop</h4>
+      <div class="item"><svg class="i"><use href="#i-red"/></svg>Paquetes y colecciones</div>
+      <div class="item"><svg class="i"><use href="#i-recargar"/></svg>Actualizar datos del Workshop</div>
+    </div>
+  </div>
+
+  <div class="velo" data-cierra-paleta></div>
+  <div class="paleta" role="dialog" aria-label="Paleta de comandos">
+    <div class="entrada"><svg class="i"><use href="#i-buscar"/></svg><span>shops</span><span class="caret"></span><kbd style="margin-left:auto">Esc</kbd></div>
+    <div class="res">
+      <h4>Mods</h4>
+      <div class="op foco"><span class="mono"><b>shops</b> have more blueprint +.mod</span><span class="m">27 · 10</span></div>
+      <div class="op"><span class="mono"><b>shops</b> have more items +.mod</span><span class="m">28 · 10.1</span></div>
+      <div class="op"><span class="mono"><b>shops</b> have more money.mod</span><span class="m">29 · 10.2</span></div>
+      <h4>Acciones sobre «shops have more blueprint +»</h4>
+      <div class="op"><svg class="i"><use href="#i-flecha"/></svg>Mover a sección…<span class="m">S</span></div>
+      <div class="op"><svg class="i"><use href="#i-pin"/></svg>Cargar justo después de…<span class="m">D</span></div>
+      <div class="op"><svg class="i"><use href="#i-red"/></svg>Ver sus conflictos en el mapa<span class="m">C</span></div>
+      <div class="op"><svg class="i"><use href="#i-recargar"/></svg>Volver a lo que sugiere BEEP</div>
+    </div>
+    <div class="ayuda"><span><kbd>↑</kbd> <kbd>↓</kbd> elegir</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Tab</kbd> acciones</span></div>
+  </div>
+</div>
+
+<script>
+// Datos reales del análisis (31 mods activos, decisiones incluidas).
+const MODS = `1|1|1.3|Nameplates.mod|Nameplates|A
+2|2|3.1|Driftmetal Remnants.mod|Driftmetal: Remnants (V2)|
+3|3|3.3|Mediocre Hairstyles.mod|Mediocre Hairstyles|
+4|4|4.3|KillerRobot.mod|Mech-Husk Subjects|D
+5|28|4.3|FogHorrors.mod|Fog Horrors|
+6|5|5.2|Warmaidens.mod|Warmaidens|D
+7|6|5.2|Kenshi ES - Warmaidens.mod|traducción|T
+8|8|5.2|Wandering Medics.mod|Wandering Medics|D
+9|9|5.2|Mist Ghoul Faction.mod|Mist Ghouls Faction|C
+10|10|5.2|Blood Spiders Horror.mod|Alive? - The Parasite|D
+11|12|5.2|Ancient Empire Samurai.mod|Ancient Empire Samurai (v2.1)|
+12|13|5.2|The Arachnids Faction.mod|The Arachnids - Faction and Armour|
+13|14|5.2|Kenshi ES - The Arachnids - Faction and Armour.mod|traducción|T
+14|15|5.2|OroborosArmor.mod|Ouroboros Armor and Ouroboros Empire Faction|C
+15|17|5.2|Stolzy.mod|Remnant Warden's Bounty Mod|
+16|11|5.3|Fog Hunt.mod|Fog Hunt|
+17|16|7.2|Lolu_Support Drone.mod|Support Drone|
+18|18|7.5|Stackable Items.mod|Stackable Items|
+19|19|7.5|SE BUSCA_Wanted_ES.mod|Se busca (Wanted ES)|C
+20|20|8.1|MaxStats500.mod|Max Stats 500|
+21|21|8.2|Hiver_Expansion.mod|Hives Expanded|
+22|22|9.2|Universal Animation Patcher.mod|Universal Animation Patcher|D
+23|23|9.5|Minor Mesh Fixes.mod|Minor Mesh Fixes|
+24|24|9.5|Fixing Clipping Issues.mod|Fixing Clipping Issues|D
+25|25|9.5|Reaver_Female Armor Fix.mod|Reaver Female Armor Fix|
+26|7|9.5|external_muscle_suit_sexy.mod|External Muscle Suit Sexy|C
+27|26|10|shops have more blueprint +.mod|shops have more blueprint +|DK
+28|27|10.1|shops have more items +.mod|shops have more items +|K
+29|29|10.2|shops have more money.mod|shops have more money|K
+30|30|11|Race Blood.mod|Race Blood|
+31|31|12|[12]----------[Optional]----------.mod|separador|`.split('\n').map((l) => { const [pos, antes, sec, archivo, titulo, m] = l.split('|'); return { pos: +pos, antes: +antes, sec, archivo, titulo, m: m || '' }; });
+const SECC = { '1': 'UI, gráficos y rendimiento', '1.3': 'Rendimiento', '3': 'Razas y cosméticos', '3.1': 'Razas nuevas', '3.3': 'Pelo y cuerpo', '4': 'Inicios, NPC y animales', '4.3': 'Animales', '5': 'Facciones', '5.2': 'Facciones menores', '5.3': 'Recompensas', '7': 'Armaduras y armas', '7.2': 'Ropa y sombreros', '7.5': 'Objetos y herramientas', '8': 'Overhauls', '8.1': 'Combate', '8.2': 'Overhaul del mundo', '9': 'Parches', '9.2': 'Parches de animaciones', '9.5': 'Parches de armaduras', '10': 'Economía', '10.1': 'Economía (tiendas)', '10.2': 'Economía (dinero)', '11': 'Varios', '12': 'Opcional' };
+const VACIAS_ENTRE = { '1.3': '1.1 UI · 1.2 Gráficos — vacías', '3.1': '2 Animaciones — vacía', '7.2': '6 Edificios · 7.1 Armaduras · 7.3 Armas — vacías' };
+// Los 4 que cambian de orden relativo (lo que BEEP cuenta como «se mueven»); el resto solo corre una posición.
+const MOVIDOS = new Set(['FogHorrors.mod', 'external_muscle_suit_sexy.mod', 'Fog Hunt.mod', 'Stolzy.mod']);
+const $ = (s) => document.querySelector(s);
+const h = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+function chips(m) {
+  const c = [];
+  if (m.m.includes('C')) c.push('<span class="chip chip-critico">falta requisito</span>');
+  if (m.m.includes('K')) c.push('<span class="chip chip-ambar">conflicto</span>');
+  if (m.m.includes('D')) c.push('<span class="chip chip-ambar">tu decisión</span>');
+  if (m.m.includes('A')) c.push('<span class="chip chip-neutro">automático</span>');
+  return c.join('');
+}
+
+// Lista principal: una sola columna agrupada; las secciones vacías son una línea.
+const lista = $('#lista');
+let anterior = null;
+for (const m of MODS) {
+  if (m.sec !== anterior) {
+    if (VACIAS_ENTRE[m.sec]) { const v = h('div', 'hueco', `<span class="cod">${VACIAS_ENTRE[m.sec]}</span>`); lista.append(v); }
+    const n = MODS.filter((x) => x.sec === m.sec).length;
+    lista.append(h('div', 'grupo-cab', `<span class="cod">${m.sec}</span><span class="nom">${SECC[m.sec] || ''}</span><span class="n">${n}</span>`));
+    anterior = m.sec;
+  }
+  const f = h('div', `fila${m.archivo === 'KillerRobot.mod' ? ' sel' : ''}`);
+  f.innerHTML = `<span class="pos">${m.pos}</span><span class="caja on"></span><span class="nombre"><span class="archivo${m.m.includes('T') ? ' sub' : ''}">${esc(m.archivo)}</span><span class="titulo">${esc(m.titulo)}</span></span><span class="marcas">${chips(m)}</span>`;
+  lista.append(f);
+}
+
+// Índice de secciones con barras proporcionales.
+const indice = $('#indice');
+const porSec = new Map();
+for (const m of MODS) porSec.set(m.sec, (porSec.get(m.sec) || 0) + 1);
+const max = Math.max(...porSec.values());
+for (const [s, n] of porSec) {
+  const d = h('div', `sec${s === '4.3' ? ' activa' : ''}`, `<span class="cod">${s}</span><span><div class="nom">${SECC[s] || ''}</div><div class="barra" style="width:${Math.max(6, (n / max) * 100)}%"></div></span><span class="n">${n}</span>`);
+  indice.append(d);
+}
+
+// La regla: el orden completo como una tira. Bandas por bloque, marcas de estado, arcos de conflicto.
+function regla(svg, { arcos = false, sel = null } = {}) {
+  const W = 30, H = 1000, N = MODS.length, y = (p) => ((p - 0.5) / N) * H;
+  let s = '';
+  let bloque = null, ini = 1, par = false;
+  const cerrar = (fin) => { s += `<rect x="9" y="${y(ini) - H / N / 2}" width="12" height="${(fin - ini + 1) * H / N}" fill="${par ? '#3a4149' : '#2f353c'}"/>`; par = !par; };
+  MODS.forEach((m, i) => { const b = m.sec.split('.')[0]; if (b !== bloque) { if (bloque !== null) cerrar(i); bloque = b; ini = i + 1; } });
+  cerrar(N);
+  for (const m of MODS) {
+    const col = m.m.includes('C') ? '#cf8063' : m.m.includes('K') || m.m.includes('D') ? '#d6a24a' : null;
+    if (col) s += `<rect x="4" y="${y(m.pos) - 5}" width="22" height="10" rx="2" fill="${col}"/>`;
+  }
+  if (sel) s += `<rect x="1" y="${y(sel) - 9}" width="28" height="18" rx="3" fill="none" stroke="#e7e3da" stroke-width="1.5"/>`;
+  if (arcos) for (const [a, b] of [[27, 28], [27, 29], [28, 29]]) s += `<path d="M26 ${y(a)} C ${26 + (b - a) * 3} ${y(a)}, ${26 + (b - a) * 3} ${y(b)}, 26 ${y(b)}" fill="none" stroke="#d6a24a" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+regla($('#regla-p'), { sel: 4 });
+regla($('#regla-o'), { arcos: true, sel: 5 });
+
+// Antes / después.
+const porAntes = [...MODS].sort((a, b) => a.antes - b.antes);
+const ca = $('#col-antes'), cd = $('#col-despues');
+for (const m of porAntes) ca.append(h('div', `ad${MOVIDOS.has(m.archivo) ? ' mueve' : ''}${m.archivo === 'FogHorrors.mod' ? ' sel' : ''}`, `<span class="p">${m.antes}</span><span>${esc(m.archivo)}</span><span></span>`));
+let secAnt = null;
+const filaDespues = {};
+for (const m of MODS) {
+  if (m.sec.split('.')[0] !== secAnt) { secAnt = m.sec.split('.')[0]; cd.append(h('div', 'ad sec-cab', `<span class="p">${secAnt}</span><span>${SECC[secAnt] || ''}</span><span></span>`)); }
+  const r = h('div', `ad${MOVIDOS.has(m.archivo) ? ' mueve' : ''}${m.archivo === 'FogHorrors.mod' ? ' sel' : ''}`, `<span class="p">${m.pos}</span><span>${esc(m.archivo)}</span><span class="flecha">${MOVIDOS.has(m.archivo) ? `${m.antes} → ${m.pos}` : ''}</span>`);
+  cd.append(r); filaDespues[m.archivo] = r;
+  if (m.archivo === 'Kenshi ES - Warmaidens.mod') cd.append(h('div', 'soltar', '<svg class="i"><use href="#i-mano"/></svg>Soltar en 5.2 Facciones menores · se guarda como tu decisión'));
+}
+function enlaces() {
+  const svg = $('#enlaces'), cont = $('#ad');
+  const top = svg.getBoundingClientRect().top, w = svg.clientWidth;
+  const filasA = [...ca.children];
+  let s = '';
+  porAntes.forEach((m, i) => {
+    if (!MOVIDOS.has(m.archivo)) return;
+    const a = filasA[i].getBoundingClientRect(), b = filaDespues[m.archivo].getBoundingClientRect();
+    const y1 = a.top + a.height / 2 - top, y2 = b.top + b.height / 2 - top;
+    const col = m.archivo === 'FogHorrors.mod' ? '#e7e3da' : '#7d868f';
+    s += `<path d="M0 ${y1} C ${w * .55} ${y1}, ${w * .45} ${y2}, ${w} ${y2}" fill="none" stroke="${col}" stroke-width="${m.archivo === 'FogHorrors.mod' ? 2 : 1.3}"/>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${w} ${svg.clientHeight}`);
+  svg.innerHTML = s;
+  const zona = document.querySelector('.soltar'), g = $('#fantasma'), base = $('#v-ordenador').getBoundingClientRect();
+  if (zona && g) { const z = zona.getBoundingClientRect(); g.style.top = `${z.top - base.top - 36}px`; g.style.left = `${z.left - base.left + 120}px`; }
+}
+
+// Vistas.
+function mostrar() {
+  const v = location.hash.slice(1) || 'principal';
+  document.querySelectorAll('.maqueta-barra a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v) || a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : ''));
+  document.querySelectorAll('.maqueta-barra a').forEach((a) => { if (a.getAttribute('href') !== '#' + v) a.removeAttribute('aria-current'); });
+  const ord = v === 'ordenador' || v === 'experto';
+  $('#v-principal').classList.toggle('activa', !ord);
+  $('#v-ordenador').classList.toggle('activa', ord);
+  $('#menu').hidden = v !== 'herramientas';
+  const exp = v === 'experto';
+  $('#panel-simple').hidden = exp; $('#panel-experto').hidden = !exp;
+  $('#fantasma').style.display = v === 'ordenador' ? 'flex' : 'none';
+  document.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.modo === 'experto') === exp)));
+  $('#app').classList.toggle('con-paleta', exp);
+  if (ord) requestAnimationFrame(enlaces);
+}
+addEventListener('hashchange', mostrar);
+addEventListener('resize', () => requestAnimationFrame(enlaces));
+$('#ad').addEventListener('scroll', enlaces);
+$('#btn-herr').addEventListener('click', () => { location.hash = location.hash === '#herramientas' ? '#principal' : '#herramientas'; });
+addEventListener('keydown', (e) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#app').classList.toggle('con-paleta'); } if (e.key === 'Escape') $('#app').classList.remove('con-paleta'); });
+document.querySelector('[data-abre-paleta]').addEventListener('click', () => $('#app').classList.add('con-paleta'));
+document.querySelector('[data-cierra-paleta]').addEventListener('click', () => $('#app').classList.remove('con-paleta'));
+document.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.modo === 'experto' ? '#experto' : '#ordenador'; }));
+mostrar();
+</script>
+</body>
+</html>

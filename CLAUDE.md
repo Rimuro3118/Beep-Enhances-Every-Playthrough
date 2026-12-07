@@ -31,7 +31,7 @@ npm run build          # build Windows (dist/win-unpacked)
 - Verificar la UI uno mismo lanzando Electron con `--remote-debugging-port` y un cliente CDP, sin escribir la config real del usuario.
 - Commits por bloque lógico en `mejoras`; nunca push sin que el usuario lo pida.
 - Datos pesados (listas de ~700 mods, logs, colecciones de Steam): NO leerlos en el chat. Procesarlos con los scripts deterministas de `C:\Proyectos\mi-sistema` (salida JSON en `data/out/`) y leer solo el resumen.
-- Steam: solo la Web API (GetPublishedFileDetails/GetCollectionDetails en lotes de 100), nunca páginas HTML; ≥2 s entre peticiones; ante 429 o «demasiadas solicitudes» esperar 30 s/1 min/2 min (3 intentos) y parar avisando; caché de una semana salvo que el usuario pida refrescar.
+- Steam: solo la Web API (GetPublishedFileDetails/GetCollectionDetails en lotes de 100), nunca páginas HTML; ≥2 s entre peticiones; ante 429 o «demasiadas solicitudes» esperar 30 s/1 min/2 min (3 intentos) y parar avisando; caché de una semana salvo que el usuario pida refrescar. El análisis nunca espera a Steam: ordena con la caché y refresca en segundo plano. «Sin datos» no es «sin requisitos»: se muestra «requisitos no verificados» y no se guarda una lista vacía.
 - Ordenador: el núcleo es el paquete `kenshi-sorter` (`file:../kenshi-sorter`, ESM) usado vía `lib/ordenador.js`. Ver memoria `beep-plan-ordenador`.
 
 ## Pendientes (rama `ui-ordenador-wip`; detenerse al final de cada bloque para revisión)
@@ -44,7 +44,7 @@ Reglas: nunca escribir mods.cfg sin confirmación; no hacer push; no pasar nada 
 3. Borrar el ordenador antiguo `lib/sorter/` (+ `tools/sorter/`) y sus pruebas.
 4. Los 9 idiomas restantes del panel Ordenador: pendiente (inglés como respaldo).
 
-### Bloque B — clasificador que entiende los mods solo (hecho; esperando revisión)
+### Bloque B — clasificador que entiende los mods solo (hecho y revisado; ajustes abajo)
 1. Firmas por sección en secciones.json: campos que edita + archivos que trae (p. ej. wages/money → Economía: dinero; stock/listas de tienda → Economía: tiendas; animales/esqueletos → Animales; facciones con escuadrones → Facciones). Basadas en campos reales de gamedata.base y de los mods instalados.
 2. Explicación en lenguaje claro ("Cambia el dinero de 12 comerciantes → Economía (dinero)").
 3. Overhauls detectados por amplitud (muchos objetos de muchos tipos); anclajes por nombre solo de respaldo.
@@ -55,7 +55,22 @@ Reglas: nunca escribir mods.cfg sin confirmación; no hacer push; no pasar nada 
 8. Mantener "Tus decisiones" + botón "Exportar mis decisiones" (decisiones, IDs, sugerencia de BEEP).
 Prueba: desactivar temporalmente las decisiones (sin borrarlas) y mostrar dónde coloca los 31 mods con explicación (sobre todo KillerRobot, Blood Spiders Horror, Wandering Medics y los tres "shops have more") y cuántos quedan "por confirmar".
 
-### Bloque C — rediseño de la interfaz (con la skill Impeccable)
+### Decisiones del usuario sobre la clasificación (revisión del bloque B)
+- KLOO manda: 5.1 = ediciones de facciones existentes; 5.2 = facciones menores nuevas, escuadrones errantes y recompensas. 5.3, 6.3 y 6.4 se quedan (las usan las guías).
+- Prioridad de fuentes: decisión del usuario > su colección del Workshop > guías > contenido. Una sola guía no gana a su colección (Driftmetal → 7.1).
+- Colección del usuario: `colecciones-usuario.json` junto a overrides.json (datos del usuario, no del repo). Se importa con `kenshi-sorter/scripts/importar-colecciones.js` desde el inventario de la skill (solo «ordenado»/«manual», nunca «sugerido») o desde `scripts/steam-collections.js`.
+- Facción nueva = 5.2 por defecto. «≥4 investigaciones y ≥2 lugares» es solo una señal débil hacia 8.2, con confianza baja y por debajo de decisiones, colección y guías. Validar con las colecciones completas.
+- «shops have more blueprint +» va a 10 como decisión `soloEste`: no se generaliza a mods parecidos.
+- OuroTech Robots va antes que Ouroboros (requisito arriba). Traducciones justo debajo de su mod.
+
+### Pendientes
+- Validar la señal débil de 8.2 con las colecciones completas del usuario.
+- Comprobar que GetCollectionDetails devuelve los Required items de un mod normal (prueba: Ouroboros 2056221034 → OuroTech Robots 2232408867).
+- Cuando instale OuroTech Robots y «Ancient Empire Samurai - EN Translation Patch»: verificar que quedan en su sitio.
+- Scripts de la skill kenshi-modlist-architect (`workshop_info.py`, `build_inventory.py`) aún leen páginas HTML del Workshop: no usarlos sin `--sin-requisitos` hasta adaptarlos.
+- Los 9 idiomas restantes del panel Ordenador.
+
+### Bloque C — rediseño de la interfaz (con la skill Impeccable) — propuesta en `docs/mockup-c/`, esperando aprobación; no programar todavía
 1. Usar Impeccable (u otra skill de diseño de UI).
 2. Pantalla principal: solo Ordenar, Guardar orden y Jugar visibles; el resto en menús/panel de herramientas. Mejor forma de mostrar las categorías vacías.
 3. Panel Ordenador: animación al reordenar, vista antes/después, arrastrar y soltar para crear decisiones, mapa interactivo de conflictos, paleta Ctrl+K, modo simple/experto, "Por qué va aquí" con la frase del bloque B.

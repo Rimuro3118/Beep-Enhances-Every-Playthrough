@@ -112,3 +112,31 @@ test('analizarOrden: si Steam limitó hace poco, no se le pregunta y se avisa', 
     globalThis.fetch = fetchOriginal;
   }
 });
+
+test('analizarOrden: no espera a Steam; ordena con la caché y actualiza en segundo plano', async () => {
+  const x = await instalacion();
+  const { escribirMod, registros } = await import(GENERADOR);
+  const workshop = path.join(path.dirname(x.juego), 'workshop');
+  fs.mkdirSync(path.join(workshop, '123456'), { recursive: true });
+  fs.writeFileSync(path.join(workshop, '123456', 'W.mod'), escribirMod({ registros: registros('ARMOUR', 'W.mod', 3) }));
+  let soltar;
+  const pendiente = new Promise((ok) => { soltar = ok; });
+  const llamadas = [];
+  const fetchOriginal = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    llamadas.push(String(url));
+    await pendiente; // Steam is slow: the analysis must not wait for it
+    return { status: 200, ok: true, text: async () => JSON.stringify({ response: { publishedfiledetails: [{ publishedfileid: '123456', result: 1, title: 'W' }] } }) };
+  };
+  try {
+    const a = await ordenador.analizarOrden({ gamePath: x.juego, steamModsPath: workshop, dirCache: x.dirCache, rutaOverrides: x.rutaOverrides });
+    assert.ok(a.detalle.length >= 3, 'el análisis terminó con Steam todavía sin responder');
+    assert.equal(llamadas.length, 1, 'la actualización ya empezó');
+    soltar();
+    await ordenador.refrescarEnSegundoPlano(); // the refresh in flight
+    const cache = JSON.parse(fs.readFileSync(path.join(x.dirCache, '..', 'workshop.json'), 'utf8'));
+    assert.equal(cache['123456'].title, 'W', 'la caché queda lista para el próximo análisis');
+  } finally {
+    globalThis.fetch = fetchOriginal;
+  }
+});
