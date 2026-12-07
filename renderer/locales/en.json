@@ -463,6 +463,8 @@
   "ordenador.fijarAyuda": "Stores the mod right above it now and keeps it below that mod",
   "ordenador.quitarTodo": "Remove decisions",
   "ordenador.sinAvisos": "No warnings.",
+  "ordenador.antesDeJugar": "Before playing",
+  "ordenador.chk_importar-partida": "Import your save (or start a new game). Requested in the description of: {mods}.",
   "ordenador.nivel_critico": "critical",
   "ordenador.nivel_aviso": "warning",
   "ordenador.nivel_info": "info",

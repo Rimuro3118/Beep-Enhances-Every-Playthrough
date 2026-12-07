@@ -95,4 +95,5 @@ test('analizarOrden: cada fila trae su explicación clara y si se colocó sola',
     assert.match(d.explicacion, / → /);
     assert.equal(typeof d.automatico, 'boolean');
   }
+  assert.deepEqual(a.checklist, [], 'checklist "Antes de jugar" presente (vacía sin datos del Workshop)');
 });

@@ -349,6 +349,24 @@
   }
 
   // ---------- warnings ----------
+  /** "Before playing": steps some mods ask for in their Workshop description (e.g. import the save). */
+  function pintarChecklist(cont) {
+    const items = informe.checklist || [];
+    if (!items.length) return;
+    cont.append(el('h4', 'ord-subtitulo', t('ordenador.antesDeJugar')));
+    const ul = el('ul', 'ord-checklist');
+    for (const c of items) {
+      const li = el('li', 'ord-check');
+      const lbl = el('label');
+      const caja = el('input');
+      caja.type = 'checkbox';
+      lbl.append(caja, el('span', null, t(`ordenador.chk_${c.tipo}`, { mods: c.mods.join(', ') })));
+      li.append(lbl);
+      ul.append(li);
+    }
+    cont.append(ul);
+  }
+
   function pintarAvisos() {
     const cont = $('ord-panel-avisos');
     cont.textContent = '';
@@ -358,6 +376,7 @@
     n.textContent = relevantes.length ? String(relevantes.length) : '';
     n.className = `ord-n${avisos.some((a) => a.nivel === 'critico') ? ' ord-n-crit' : relevantes.length ? ' ord-n-warn' : ''}`;
     if (!informe) return;
+    pintarChecklist(cont);
     if (!avisos.length) {
       cont.append(el('p', 'ord-nota ord-texto-ok', t('ordenador.sinAvisos')));
       return;

@@ -463,6 +463,8 @@
   "ordenador.fijarAyuda": "Guarda el mod que tiene encima ahora y lo mantiene debajo de él",
   "ordenador.quitarTodo": "Quitar decisiones",
   "ordenador.sinAvisos": "Sin avisos.",
+  "ordenador.antesDeJugar": "Antes de jugar",
+  "ordenador.chk_importar-partida": "Importa la partida (o empieza una nueva). Lo pide la descripción de: {mods}.",
   "ordenador.nivel_critico": "crítico",
   "ordenador.nivel_aviso": "aviso",
   "ordenador.nivel_info": "info",

@@ -3143,6 +3143,8 @@ body.ordenador-abierto { overflow: hidden; }
 .ord-texto-warn { color: var(--warn); }
 .ord-mono { font-family: var(--mono); font-size: 11.5px; }
 .ord-subtitulo { margin: 18px 0 6px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.ord-checklist { list-style: none; margin: 0 0 12px; padding: 0; }
+.ord-check label { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--text); cursor: pointer; }
 
 .ord-mod-nombre { font-family: var(--mono); font-size: 13px; font-weight: 600; word-break: break-all; line-height: 1.4; }
 .ord-mod-titulo { color: var(--text-3); font-size: 12px; margin-top: 2px; }
