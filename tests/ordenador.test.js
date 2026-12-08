@@ -66,7 +66,7 @@ test('aplicarOrden exige el código; escribe con respaldo y se puede restaurar',
   await assert.rejects(ordenador.aplicarOrden(x.juego, a.lineas, '0000000000', cerrado), /código de confirmación/);
   await assert.rejects(ordenador.aplicarOrden(x.juego, a.lineas, a.ficha, { abierto: () => true }), /Kenshi está abierto/);
   const r = await ordenador.aplicarOrden(x.juego, a.lineas, a.ficha, cerrado);
-  assert.match(r.respaldo, /^mods\.cfg\.\d{8}-\d{6}\.bak$/);
+  assert.match(r.respaldo, /^mods\.cfg\.\d{8}-\d{6}\.aplicar\.bak$/);
   assert.equal(fs.readFileSync(x.cfg, 'utf8'), 'Peinados.mod\r\nArmaduras.mod\r\nArmaduras patch.mod\r\n', 'conserva CRLF');
   const lista = await ordenador.listarRespaldos(x.juego);
   assert.deepEqual(lista.map((b) => b.lineas), [3]);
@@ -74,6 +74,16 @@ test('aplicarOrden exige el código; escribe con respaldo y se puede restaurar',
   const rest = await ordenador.restaurar(x.juego, lista[0].nombre, { ...cerrado, fecha: new Date(2030, 0, 1) });
   assert.equal(rest.lineas, 3);
   assert.equal(fs.readFileSync(x.cfg, 'utf8'), 'Armaduras patch.mod\r\nArmaduras.mod\r\nPeinados.mod\r\n');
+  // Punto 3/4: cada respaldo trae fecha y hora y qué contiene; el nuevo es «antes de restaurar».
+  const despues = await ordenador.listarRespaldos(x.juego);
+  assert.deepEqual(despues.map((b) => [b.fecha, b.motivo]), [['2030-01-01 00:00:00', 'restaurar'], [lista[0].fecha, 'aplicar']]);
+  assert.match(lista[0].fecha, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+});
+
+test('respaldos viejos sin motivo: solo fecha y hora', async () => {
+  const x = await instalacion();
+  fs.copyFileSync(x.cfg, path.join(path.dirname(x.cfg), 'mods.cfg.20261206-153651.bak'));
+  assert.deepEqual(await ordenador.listarRespaldos(x.juego), [{ nombre: 'mods.cfg.20261206-153651.bak', fecha: '2026-12-06 15:36:51', motivo: null, lineas: 3 }]);
 });
 
 test('informeDecisiones: decisión, ids y lo que BEEP sugería; claves sin análisis se conservan', () => {

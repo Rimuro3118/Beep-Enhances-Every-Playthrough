@@ -507,9 +507,9 @@
   "ordenador.codigo": "Código de esta vista previa: {ficha}",
   "ordenador.yaOrdenado": "mods.cfg ya tiene este orden.",
   "ordenador.confirmarAplicar": "Se escribirá mods.cfg ({lineas} líneas, {movidos} movidos, {activados} activados). Antes se guarda un respaldo con fecha. Código {ficha}.",
-  "ordenador.confirmarRestaurar": "¿Restaurar mods.cfg desde {respaldo}? El mods.cfg actual se respalda antes.",
-  "ordenador.escrito": "mods.cfg escrito ({n} líneas). Respaldo: {respaldo}",
-  "ordenador.escritoColumnas": "mods.cfg escrito ({n} líneas; respaldo {respaldo}). Las columnas de BEEP no reproducen exactamente este orden: no uses «Guardar» sin revisarlas.",
+  "ordenador.confirmarRestaurar": "¿Restaurar mods.cfg con el respaldo del {respaldo}? El mods.cfg actual se respalda antes.",
+  "ordenador.escrito": "mods.cfg escrito ({n} líneas). El orden anterior quedó respaldado ({respaldo}).",
+  "ordenador.escritoColumnas": "mods.cfg escrito ({n} líneas; orden anterior respaldado {respaldo}). Las columnas de BEEP no reproducen exactamente este orden: no uses «Guardar» sin revisarlas.",
   "ordenador.restaurado": "mods.cfg restaurado ({n} líneas). El anterior quedó en {respaldo}",
   "ordenador.sinRespaldos": "Sin respaldos",
   "ordenador.respaldoOpcion": "{fecha} · {n} líneas",
@@ -558,5 +558,10 @@
   "ordenador.aplicarN": "Aplicar {n} cambios…",
   "ordenador.aplicarN_1": "Aplicar 1 cambio…",
   "ordenador.sinCambiosN": "{n} mods sin cambios",
-  "ordenador.sinCambiosN_1": "1 mod sin cambios"
+  "ordenador.sinCambiosN_1": "1 mod sin cambios",
+  "ordenador.eligeRespaldo": "Elige un respaldo",
+  "ordenador.respaldoSinFecha": "Respaldo sin fecha",
+  "ordenador.respaldo_aplicar": "antes de aplicar",
+  "ordenador.respaldo_restaurar": "antes de restaurar",
+  "ordenador.restauradoDe": "Orden restaurado del {fecha}"
 }

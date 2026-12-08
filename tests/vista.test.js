@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { compararSecciones, agruparGuardado, conteos, soloCambios } = require('../renderer/vista');
+const { compararSecciones, agruparGuardado, conteos, soloCambios, textoRespaldo } = require('../renderer/vista');
 
 const ESPERADO = ['1', '1.1', '1.2', '2', '3', '3.1', '5.2', '7', '7.1', '9', '9.1', '9.8', '10', '10.1', '10.2', '11', '12'];
 
@@ -53,6 +53,16 @@ test('soloCambios: pliega los tramos sin cambios con su rango', () => {
   const detalle = ['A', 'B', 'C', 'D', 'E'].map((x, i) => ({ archivo: `${x}.mod`, posicion: i + 1 }));
   const r = soloCambios(detalle, { movidos: [{ archivo: 'c.mod' }], activados: [{ archivo: 'E.mod' }] });
   assert.deepEqual(r.map((x) => (x.d ? x.d.archivo : `${x.sinCambios}:${x.desde}-${x.hasta}`)), ['2:1-2', 'C.mod', '1:4-4', 'E.mod']);
+});
+
+test('textoRespaldo: fecha y hora y qué contiene, nunca el nombre del .bak', () => {
+  const T = { 'ordenador.respaldo_aplicar': 'antes de aplicar', 'ordenador.respaldo_restaurar': 'antes de restaurar', 'vista.nMods': '{n} mods', 'ordenador.respaldoSinFecha': 'Respaldo sin fecha' };
+  const t = (k, p) => (T[k] || k).replace('{n}', p && p.n);
+  const nombre = 'mods.cfg.20261208-174210.aplicar.bak';
+  assert.equal(textoRespaldo({ nombre, fecha: '2026-12-08 17:42:10', motivo: 'aplicar', lineas: 31 }, t), '2026-12-08 17:42:10 · antes de aplicar · 31 mods');
+  assert.equal(textoRespaldo({ nombre, fecha: '2026-12-08 17:50:00', motivo: 'restaurar', lineas: 31 }, t), '2026-12-08 17:50:00 · antes de restaurar · 31 mods');
+  assert.equal(textoRespaldo({ nombre: 'mods.cfg.20261206-153651.bak', fecha: '2026-12-06 15:36:51', motivo: null }, t), '2026-12-06 15:36:51', 'viejo: solo fecha y hora');
+  assert.ok(!textoRespaldo({ nombre, fecha: null, motivo: null }, t).includes('.bak'));
 });
 
 test('700 mods: agrupar y plegar en poco tiempo', () => {

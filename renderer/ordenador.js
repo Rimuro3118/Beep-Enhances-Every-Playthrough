@@ -91,7 +91,13 @@
   }
 
   // ---------- analysis ----------
-  async function analizar() {
+  // One analysis at a time: a second call waits for the one running (so a message set after it stays).
+  let enCurso = null;
+  function analizar() {
+    if (!enCurso) enCurso = analizarAhora().finally(() => (enCurso = null));
+    return enCurso;
+  }
+  async function analizarAhora() {
     if (ocupado || !config || !config.gamePath) return;
     restaurarOpciones();
     ocupado = true;
@@ -707,7 +713,7 @@ ${p.b}`;
       const dif = informe.diff;
       texto.textContent = t('ordenador.confirmarAplicar', { lineas: informe.lineas.length, movidos: dif.movidos.length, activados: dif.activados.length, ficha: informe.ficha });
     } else {
-      texto.textContent = t('ordenador.confirmarRestaurar', { respaldo: p.respaldo });
+      texto.textContent = t('ordenador.confirmarRestaurar', { respaldo: BeepVista.textoRespaldo(p.respaldo, t) });
     }
     acciones.classList.add('hidden');
     confirmar.classList.remove('hidden');
@@ -724,20 +730,22 @@ ${p.b}`;
     const p = pendiente;
     ocultarConfirmacion();
     try {
+      let mensaje;
       if (p.tipo === 'aplicar') {
         const r = await window.api.ordenadorAplicar({ gamePath: config.gamePath, lineas: informe.lineas, ficha: informe.ficha });
         const seccion = new Map(informe.detalle.map((d) => [d.archivo, d.seccion || d.seccionHeredada]));
         aplicarAColumnas(informe.orden, (fn) => seccion.get(fn));
         const coincide = JSON.stringify(computeLoadOrder()) === JSON.stringify(informe.orden);
-        ponerEstado(t(coincide ? 'ordenador.escrito' : 'ordenador.escritoColumnas', { n: r.lineas, respaldo: r.respaldo || '–' }), 'ok');
+        mensaje = t(coincide ? 'ordenador.escrito' : 'ordenador.escritoColumnas', { n: r.lineas, respaldo: fechaDe(r.respaldo) });
       } else {
-        const r = await window.api.ordenadorRestaurar(config.gamePath, p.respaldo);
-        ponerEstado(t('ordenador.restaurado', { n: r.lineas, respaldo: r.respaldoPrevio || '–' }), 'ok');
+        await window.api.ordenadorRestaurar(config.gamePath, p.respaldo.nombre);
+        mensaje = t('ordenador.restauradoDe', { fecha: p.respaldo.fecha || '–' });
         if (typeof loadMods === 'function') await loadMods();
       }
       setStatus(t('status.saved'), 'success');
-      cargarRespaldos();
-      analizar();
+      await cargarRespaldos();
+      await analizar();
+      ponerEstado(mensaje, 'ok'); // after the new analysis, so its "ready" line does not hide it
     } catch (err) {
       ponerEstado(limpiarError(err), 'error');
     }
@@ -752,14 +760,20 @@ ${p.b}`;
     } catch {
       respaldos = [];
     }
-    if (!respaldos.length) sel.append(new Option(t('ordenador.sinRespaldos'), ''));
-    for (const r of respaldos) {
-      const m = /(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(r.nombre);
-      const fecha = m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}` : r.nombre;
-      sel.append(new Option(t('ordenador.respaldoOpcion', { fecha, n: r.lineas }), r.nombre));
-    }
-    $('ord-restaurar').disabled = !respaldos.length;
+    listaRespaldos = respaldos;
+    // Nothing chosen by default: after a restore the newest backup is the one just made, and
+    // having it selected looked like one more restore was needed.
+    sel.append(new Option(t(respaldos.length ? 'ordenador.eligeRespaldo' : 'ordenador.sinRespaldos'), ''));
+    for (const r of respaldos) sel.append(new Option(BeepVista.textoRespaldo(r, t), r.nombre));
+    sel.value = '';
+    $('ord-restaurar').disabled = true;
   }
+  let listaRespaldos = [];
+  /** "2026-12-08 17:42:10" from a backup file name (never the name itself). */
+  const fechaDe = (nombre) => {
+    const m = /(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(String(nombre || ''));
+    return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]}` : '–';
+  };
 
   // ---------- events ----------
   function ponerFiltro(todo) {
@@ -775,7 +789,7 @@ ${p.b}`;
   $('ord-descartar').addEventListener('click', cerrar); // the proposal is never saved: closing discards it
   // The main screen sorts its saved order by section with this analysis (cache only, no waiting on Steam).
   document.addEventListener('beep:mods-cargados', analizar);
-  window.BeepOrdenador = { informe: () => informe, abrir, abierto: () => !panel.classList.contains('hidden'), aplicar: () => btnAplicar.click() };
+  window.BeepOrdenador = { informe: () => informe, abrir, abierto: () => !panel.classList.contains('hidden') };
 
   $('ordenador-btn').addEventListener('click', abrir);
   $('ord-cerrar').addEventListener('click', cerrar);
@@ -802,9 +816,12 @@ ${p.b}`;
   });
 
   btnAplicar.addEventListener('click', () => informe && pedirConfirmacion({ tipo: 'aplicar' }));
+  $('ord-respaldo-sel').addEventListener('change', (e) => {
+    $('ord-restaurar').disabled = !e.target.value;
+  });
   $('ord-restaurar').addEventListener('click', () => {
-    const sel = $('ord-respaldo-sel');
-    if (sel.value) pedirConfirmacion({ tipo: 'restaurar', respaldo: sel.value });
+    const r = listaRespaldos.find((x) => x.nombre === $('ord-respaldo-sel').value);
+    if (r) pedirConfirmacion({ tipo: 'restaurar', respaldo: r });
   });
   $('ord-confirmar-no').addEventListener('click', ocultarConfirmacion);
   $('ord-confirmar-si').addEventListener('click', escribir);

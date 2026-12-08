@@ -99,12 +99,14 @@ function textoFalta(c) {
     pintarGuardar();
   }
 
-  /** Save order: applies the proposal in the sorter, saves the columns in the classic view; else off. */
+  /**
+   * Save order: saves the columns in the classic view; off in the section view. Hidden while the
+   * sorter is open, where it only repeated "Apply N changes".
+   */
   function pintarGuardar() {
     const ord = window.BeepOrdenador;
-    const enOrdenador = ord && ord.abierto();
-    const n = BeepVista.conteos(informe()).cambios;
-    guardarBtn.disabled = !(config && config.vistaClasica) && !(enOrdenador && n);
+    guardarBtn.classList.toggle('hidden', !!(ord && ord.abierto()));
+    guardarBtn.disabled = !(config && config.vistaClasica);
     guardarBtn.title = guardarBtn.disabled ? t('toolbar.guardarOrdenAyuda') : '';
   }
 
@@ -152,8 +154,7 @@ function textoFalta(c) {
   });
 
   guardarBtn.addEventListener('click', () => {
-    if (window.BeepOrdenador && window.BeepOrdenador.abierto()) window.BeepOrdenador.aplicar();
-    else if (config.vistaClasica) saveBtn.click();
+    if (config.vistaClasica) saveBtn.click();
   });
 
   lista.addEventListener('click', (e) => {

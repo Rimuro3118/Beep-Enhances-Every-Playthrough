@@ -81,7 +81,20 @@
     return out;
   }
 
-  const api = { compararSecciones, agruparGuardado, conteos, soloCambios, esSeparador };
+  /**
+   * A backup as the user reads it: "2026-12-08 17:42:10 · antes de aplicar · 31 mods". Never the
+   * .bak file name; an older backup with no reason shows only its date and time.
+   * @param {{ nombre:string, fecha:string|null, motivo:string|null, lineas?:number }} r
+   * @param {(clave:string, p?:object) => string} t
+   */
+  function textoRespaldo(r, t) {
+    const partes = [r.fecha || t('ordenador.respaldoSinFecha')];
+    if (r.motivo === 'aplicar' || r.motivo === 'restaurar') partes.push(t(`ordenador.respaldo_${r.motivo}`));
+    if (r.lineas != null) partes.push(t('vista.nMods', { n: r.lineas }));
+    return partes.join(' · ');
+  }
+
+  const api = { compararSecciones, agruparGuardado, conteos, soloCambios, esSeparador, textoRespaldo };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BeepVista = api;
 })(typeof window !== 'undefined' ? window : globalThis);

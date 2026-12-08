@@ -507,9 +507,9 @@
   "ordenador.codigo": "Code of this preview: {ficha}",
   "ordenador.yaOrdenado": "mods.cfg already has this order.",
   "ordenador.confirmarAplicar": "mods.cfg will be written ({lineas} lines, {movidos} moved, {activados} enabled). A dated backup is saved first. Code {ficha}.",
-  "ordenador.confirmarRestaurar": "Restore mods.cfg from {respaldo}? The current mods.cfg is backed up first.",
-  "ordenador.escrito": "mods.cfg written ({n} lines). Backup: {respaldo}",
-  "ordenador.escritoColumnas": "mods.cfg written ({n} lines; backup {respaldo}). BEEP's columns do not reproduce this exact order: check them before using \"Save\".",
+  "ordenador.confirmarRestaurar": "Restore mods.cfg from the backup of {respaldo}? The current mods.cfg is backed up first.",
+  "ordenador.escrito": "mods.cfg written ({n} lines). The previous order was backed up ({respaldo}).",
+  "ordenador.escritoColumnas": "mods.cfg written ({n} lines; previous order backed up {respaldo}). BEEP's columns do not reproduce this exact order: check them before using \"Save\".",
   "ordenador.restaurado": "mods.cfg restored ({n} lines). The previous one is in {respaldo}",
   "ordenador.sinRespaldos": "No backups",
   "ordenador.respaldoOpcion": "{fecha} · {n} lines",
@@ -557,5 +557,10 @@
   "ordenador.aplicarN": "Apply {n} changes…",
   "ordenador.aplicarN_1": "Apply 1 change…",
   "ordenador.sinCambiosN": "{n} mods unchanged",
-  "ordenador.sinCambiosN_1": "1 mod unchanged"
+  "ordenador.sinCambiosN_1": "1 mod unchanged",
+  "ordenador.eligeRespaldo": "Choose a backup",
+  "ordenador.respaldoSinFecha": "Backup without date",
+  "ordenador.respaldo_aplicar": "before applying",
+  "ordenador.respaldo_restaurar": "before restoring",
+  "ordenador.restauradoDe": "Order restored from {fecha}"
 }
