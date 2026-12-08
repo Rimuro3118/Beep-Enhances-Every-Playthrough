@@ -54,6 +54,8 @@ async function setLocale(locale) {
 // Translate a key with optional interpolation: t('key', { count: 5 })
 // Placeholders in strings use {name} syntax: "Found {count} mods"
 function t(key, params) {
+  // Singular: a 'key_1' string, if there is one, is used when n is 1.
+  if (params && params.n === 1 && (strings[`${key}_1`] || fallbackStrings[`${key}_1`])) key = `${key}_1`;
   let str = strings[key] || fallbackStrings[key] || key;
   if (params) {
     for (const [k, v] of Object.entries(params)) {

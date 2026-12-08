@@ -236,6 +236,7 @@ async function loadMods() {
     modCount.textContent = t('modCount', { total: mods.length, active: activeCount });
 
     updateDepStatus();
+    document.dispatchEvent(new Event('beep:mods-cargados'));
   } catch (err) {
     setStatus(t('status.loadError', { error: err.message }), 'error');
   }
@@ -487,7 +488,18 @@ saveBtn.addEventListener('click', async () => {
 // Play button — save load order then launch game
 const playBtn = document.getElementById('play-btn');
 playBtn.addEventListener('click', async () => {
-  // Save first
+  // Section view: mods.cfg already is the order on screen, so nothing is written. If there are
+  // critical warnings or unapplied changes, ask first (Kenshi loads the saved order).
+  if (!config.vistaClasica) {
+    const c = BeepVista.conteos(window.BeepOrdenador && window.BeepOrdenador.informe());
+    const falta = textoFalta(c);
+    if (falta && !(await showConfirmModal(t('vista.jugarIgual', { falta })))) return;
+    setStatus(t('status.launching'));
+    const r = await window.api.launchGame(config.gamePath);
+    setStatus(r.success ? t('status.launched') : t('status.launchError', { error: r.error }), r.success ? 'success' : 'error');
+    return;
+  }
+  // Classic columns view: save the columns first
   const ordered = computeLoadOrder();
   setStatus(t('status.launching'));
   const saveResult = await window.api.saveLoadOrder({
@@ -1682,6 +1694,9 @@ function setStatus(msg, type) {
 
 function updateDepStatus() {
   // Same checks as the red card highlight, including "loads before its dependency".
+  // The section view counts warnings only from the sorter (one number on every screen); this
+  // check reads the columns, which that view does not show.
+  if (!config.vistaClasica) return setStatus(t('status.ready'));
   const order = {};
   computeLoadOrder().forEach((filename, i) => { order[filename] = i + 1; });
   const problems = BeepDeps.checkDependencies(mods, order);

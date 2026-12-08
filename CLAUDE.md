@@ -65,10 +65,16 @@ Prueba: desactivar temporalmente las decisiones (sin borrarlas) y mostrar dónde
 
 ### Pendientes
 - Validar la señal débil de 8.2 con las colecciones completas del usuario.
-- Comprobar que GetCollectionDetails devuelve los Required items de un mod normal (prueba: Ouroboros 2056221034 → OuroTech Robots 2232408867).
+- Steam (2026-12-08, una sola petición): GetCollectionDetails con Ouroboros 2056221034 devolvió `result: 9` sin `children`: NO trae los Required items de un mod normal (no devolvió OuroTech Robots). El núcleo ya lo trata como «requisitos no verificados». No reintentar ni probar otras vías sin que el usuario lo pida.
 - Cuando instale OuroTech Robots y «Ancient Empire Samurai - EN Translation Patch»: verificar que quedan en su sitio.
 - Scripts de la skill kenshi-modlist-architect (`workshop_info.py`, `build_inventory.py`) aún leen páginas HTML del Workshop: no usarlos sin `--sin-requisitos` hasta adaptarlos.
 - Los 9 idiomas restantes del panel Ordenador.
+
+### Bloque C, fase 1 (hecha; esperando revisión)
+- Pantalla principal = orden guardado de mods.cfg agrupado por secciones (`renderer/principal.js`); barra con Ordenar, Guardar orden, Jugar y Herramientas (el resto, y la vista clásica de columnas, en el menú). Jugar en esta vista no escribe mods.cfg y pregunta si hay críticos o cambios sin aplicar.
+- Ordenador simple: «Solo lo que cambia» (tramos sin cambios plegados) / «Todo», Descartar y «Aplicar N cambios».
+- Un solo conteo (`renderer/vista.js` → `conteos`) en cabecera, banner, pestaña Avisos y Jugar.
+- Fase 2 pendiente: regla, líneas de unión, arrastrar y soltar, Ctrl+K, modo experto, mapa de conflictos, animaciones.
 
 ### Bloque C — rediseño de la interfaz (con la skill Impeccable) — propuesta en `docs/mockup-c/`, esperando aprobación; no programar todavía
 1. Usar Impeccable (u otra skill de diseño de UI).

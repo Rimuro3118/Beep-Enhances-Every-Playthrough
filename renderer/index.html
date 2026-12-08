@@ -71,47 +71,53 @@
         <img src="Beep.jpg" class="toolbar-logo" alt="BEEP">
         <h2>BEEP Kenshi Mod Manager</h2>
         <span id="mod-count" class="mod-count"></span>
-        <div class="theme-toggle" title="Toggle Kenshi theme">
-          <span class="theme-label" data-i18n="toolbar.themeDark">Dark</span>
-          <label class="toggle-switch">
-            <input type="checkbox" id="theme-toggle-cb">
-            <span class="toggle-slider"></span>
-          </label>
-          <span class="theme-label" data-i18n="toolbar.themeKenshi">Kenshi</span>
-        </div>
       </div>
       <div class="toolbar-right">
-        <div class="btn-group">
-          <button id="ordenador-btn" class="btn" data-i18n="ordenador.boton" data-i18n-title="ordenador.botonTooltip" title="Propose a load order">Sort</button>
+        <button id="ordenador-btn" class="btn" data-i18n="ordenador.boton" data-i18n-title="ordenador.botonTooltip" title="Propose a load order">Sort</button>
+        <button id="guardar-btn" class="btn" disabled data-i18n="toolbar.guardarOrden" data-i18n-title="toolbar.guardarOrdenAyuda" title="Nothing to save">Save order</button>
+        <button id="play-btn" class="btn btn-play">&#9654; <span data-i18n="toolbar.play">Play</span><span id="play-falta" class="play-falta"></span></button>
+        <div class="herr">
+          <button id="herr-btn" class="btn" aria-haspopup="true" aria-expanded="false" aria-controls="herr-menu" data-i18n="toolbar.herramientas">Tools</button>
+          <div id="herr-menu" class="herr-menu hidden" role="menu">
+            <div class="herr-grupo">
+              <button id="vista-btn" class="herr-item" role="menuitem" data-i18n="toolbar.vistaColumnas">Classic view (columns)</button>
+              <div class="theme-toggle herr-item-fila" title="Toggle Kenshi theme">
+                <span class="theme-label" data-i18n="toolbar.themeDark">Dark</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="theme-toggle-cb">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span class="theme-label" data-i18n="toolbar.themeKenshi">Kenshi</span>
+              </div>
+            </div>
+            <div class="herr-grupo">
+              <button id="generate-conflicts-btn" class="herr-item" role="menuitem" data-i18n="toolbar.checkConflicts">Check Conflicts</button>
+              <button id="export-conflicts-btn" class="herr-item" role="menuitem" data-i18n="toolbar.exportConflicts" data-i18n-title="toolbar.exportConflictsTooltip" title="Save the last conflict check as a JSON report">Export Conflicts</button>
+              <button id="map-btn" class="herr-item" role="menuitem" data-i18n="toolbar.map" data-i18n-title="toolbar.mapTooltip" title="View zone conflict map">Map</button>
+            </div>
+            <div class="herr-grupo">
+              <button id="ai-export-btn" class="herr-item" role="menuitem" data-i18n="toolbar.aiExport">AI Sort Export</button>
+              <button id="ai-import-btn" class="herr-item" role="menuitem" data-i18n="toolbar.aiImport">AI Sort Import</button>
+              <button id="export-list-btn" class="herr-item" role="menuitem" data-i18n="toolbar.exportList" data-i18n-title="toolbar.exportListTooltip" title="Export mod list to file">Export List</button>
+              <button id="import-list-btn" class="herr-item" role="menuitem" data-i18n="toolbar.importList" data-i18n-title="toolbar.importListTooltip" title="Import mod list from file">Import List</button>
+            </div>
+            <div class="herr-grupo">
+              <button id="fcs-btn" class="herr-item" role="menuitem" data-i18n="toolbar.fcs" data-i18n-title="toolbar.fcsTooltip" title="Launch Forgotten Construction Set">FCS</button>
+              <button id="mods-folder-btn" class="herr-item" role="menuitem" data-i18n="toolbar.modsFolder" data-i18n-title="toolbar.modsFolderTooltip" title="Open Mods folder">Mods Folder</button>
+              <button id="link-all-btn" class="herr-item" role="menuitem" data-i18n="toolbar.linkAll" data-i18n-title="toolbar.linkAllTooltip" title="Create symlinks for all Steam mods in game folder">LinkMods</button>
+              <button id="unlink-all-btn" class="herr-item" role="menuitem" data-i18n="toolbar.unlinkAll" data-i18n-title="toolbar.unlinkAllTooltip" title="Remove all symlinks from game folder">UnlinkMods</button>
+            </div>
+            <div class="herr-grupo">
+              <button id="settings-btn" class="herr-item" role="menuitem" data-i18n="toolbar.folderSetup" data-i18n-title="toolbar.folderSetupTooltip" title="Change Kenshi folder paths">Folder Setup</button>
+              <button id="refresh-btn" class="herr-item" role="menuitem" data-i18n="toolbar.refresh">Refresh</button>
+              <button id="app-settings-btn" class="herr-item" role="menuitem" data-i18n="settings.tooltip">Settings</button>
+              <button id="update-btn" class="herr-item" role="menuitem" data-i18n="toolbar.updateTooltip">Check for updates</button>
+              <button id="github-btn" class="herr-item" role="menuitem" data-i18n="toolbar.githubTooltip">GitHub</button>
+            </div>
+          </div>
         </div>
-        <div class="btn-group">
-          <button id="ai-export-btn" class="btn" data-i18n="toolbar.aiExport">AI Sort Export</button>
-          <button id="ai-import-btn" class="btn" data-i18n="toolbar.aiImport">AI Sort Import</button>
-        </div>
-        <div class="btn-group">
-          <button id="generate-conflicts-btn" class="btn" data-i18n="toolbar.checkConflicts">Check Conflicts</button>
-          <button id="export-conflicts-btn" class="btn" data-i18n="toolbar.exportConflicts" data-i18n-title="toolbar.exportConflictsTooltip" title="Save the last conflict check as a JSON report">Export Conflicts</button>
-          <button id="map-btn" class="btn" data-i18n="toolbar.map" data-i18n-title="toolbar.mapTooltip" title="View zone conflict map">Map</button>
-        </div>
-        <div class="btn-group">
-          <button id="export-list-btn" class="btn" data-i18n="toolbar.exportList" data-i18n-title="toolbar.exportListTooltip" title="Export mod list to file">Export List</button>
-          <button id="import-list-btn" class="btn" data-i18n="toolbar.importList" data-i18n-title="toolbar.importListTooltip" title="Import mod list from file">Import List</button>
-        </div>
-        <div class="btn-group">
-          <button id="fcs-btn" class="btn" data-i18n="toolbar.fcs" data-i18n-title="toolbar.fcsTooltip" title="Launch Forgotten Construction Set">FCS</button>
-          <button id="mods-folder-btn" class="btn" data-i18n="toolbar.modsFolder" data-i18n-title="toolbar.modsFolderTooltip" title="Open Mods folder">Mods Folder</button>
-          <button id="link-all-btn" class="btn" data-i18n="toolbar.linkAll" data-i18n-title="toolbar.linkAllTooltip" title="Create symlinks for all Steam mods in game folder">LinkMods</button>
-          <button id="unlink-all-btn" class="btn" data-i18n="toolbar.unlinkAll" data-i18n-title="toolbar.unlinkAllTooltip" title="Remove all symlinks from game folder">UnlinkMods</button>
-        </div>
-        <div class="btn-group">
-          <button id="settings-btn" class="btn" data-i18n="toolbar.folderSetup" data-i18n-title="toolbar.folderSetupTooltip" title="Change Kenshi folder paths">Folder Setup</button>
-          <button id="refresh-btn" class="btn" data-i18n="toolbar.refresh">Refresh</button>
-          <button id="save-btn" class="btn btn-primary" data-i18n="toolbar.save">Save Load Order</button>
-          <button id="play-btn" class="btn btn-play">&#9654; <span data-i18n="toolbar.play">Play</span></button>
-          <button id="github-btn" class="btn btn-icon" data-i18n-title="toolbar.githubTooltip" title="GitHub">&#9733;</button>
-          <button id="update-btn" class="btn btn-icon" data-i18n-title="toolbar.updateTooltip" title="Check for updates">&#8635;</button>
-          <button id="app-settings-btn" class="btn btn-icon" data-i18n-title="settings.tooltip" title="Settings">&#9881;</button>
-        </div>
+        <!-- Classic columns save: "Save order" calls it while the classic view is on. -->
+        <button id="save-btn" class="hidden" data-i18n="toolbar.save" tabindex="-1">Save Load Order</button>
       </div>
     </div>
 
@@ -327,8 +333,19 @@ Test.mod</pre>
       <div id="pinned-uncat-panel" class="pinned-uncat-panel hidden"></div>
       <div id="pinned-resize-handle" class="panel-resize-handle hidden"></div>
 
-      <!-- Columns Wrapper (search + categories) -->
-      <div class="columns-wrapper">
+      <!-- Main view: the saved mods.cfg order grouped by section (default) -->
+      <div id="vista-secciones" class="vista-secciones">
+        <div id="vs-banner" class="vs-banner"></div>
+        <div class="vs-cabecera" aria-hidden="true">
+          <span class="vs-c-pos">#</span>
+          <span class="vs-c-mod" data-i18n="vista.colMod">Mod</span>
+          <span class="vs-c-estado" data-i18n="vista.colEstado">Status</span>
+        </div>
+        <ol id="vs-lista" class="vs-lista" tabindex="0"></ol>
+      </div>
+
+      <!-- Columns Wrapper (search + categories): the classic view, from Tools -->
+      <div class="columns-wrapper hidden">
         <div class="global-search-bar">
           <div class="search-bar-controls">
             <button id="add-category-btn" class="btn btn-subbar" data-i18n="toolbar.addCategory">+ Add Category</button>
@@ -646,6 +663,10 @@ Test.mod</pre>
     </header>
 
     <div id="ord-resumen" class="ord-resumen-barra"></div>
+    <div class="ord-filtros" role="group">
+      <button id="ord-f-cambios" type="button" class="ord-filtro activa" aria-pressed="true"><span data-i18n="ordenador.soloCambios">Only what changes</span> <span id="ord-f-n-cambios" class="ord-filtro-n"></span></button>
+      <button id="ord-f-todo" type="button" class="ord-filtro" aria-pressed="false"><span data-i18n="ordenador.todo">Everything</span> <span id="ord-f-n-todo" class="ord-filtro-n"></span></button>
+    </div>
 
     <div class="ord-cuerpo">
       <div class="ord-lista-wrap">
@@ -683,6 +704,7 @@ Test.mod</pre>
       </div>
       <div id="ord-acciones" class="ord-acciones">
         <span id="ord-resumen-cambios" class="ord-resumen"></span>
+        <button id="ord-descartar" class="btn" data-i18n="ordenador.descartar" data-i18n-title="ordenador.descartarAyuda">Discard</button>
         <button id="ord-aplicar" class="btn btn-primary" disabled data-i18n="ordenador.aplicar">Apply order…</button>
       </div>
       <div id="ord-confirmar" class="ord-confirmar hidden" role="alertdialog" aria-labelledby="ord-confirmar-texto">
@@ -695,7 +717,9 @@ Test.mod</pre>
 
   <script src="i18n.js"></script>
   <script src="deps.js"></script>
+  <script src="vista.js"></script>
   <script src="app.js"></script>
   <script src="ordenador.js"></script>
+  <script src="principal.js"></script>
 </body>
 </html>

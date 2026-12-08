@@ -25,7 +25,7 @@ test('el paquete incluye lib, worker y el núcleo kenshi-sorter', () => {
 // app starts, so check them here.
 test('main.js, preload.js y los scripts del renderer compilan', () => {
   const { execFileSync } = require('node:child_process');
-  for (const f of ['main.js', 'preload.js', 'worker/conflict-worker.js', 'renderer/app.js', 'renderer/ordenador.js']) {
+  for (const f of ['main.js', 'preload.js', 'worker/conflict-worker.js', 'renderer/app.js', 'renderer/ordenador.js', 'renderer/principal.js', 'renderer/vista.js']) {
     execFileSync(process.execPath, ['--check', path.join(raiz, f)]);
   }
 });

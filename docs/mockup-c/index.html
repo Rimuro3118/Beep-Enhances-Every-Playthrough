@@ -387,7 +387,9 @@ kbd { font: 11px var(--mono); color: var(--texto-2); border: 1px solid var(--lin
 // Datos. Un solo origen: todos los conteos (pie, panel, filas, regla, listas) salen de aquí.
 // ---------------------------------------------------------------------------------------------
 const SECC = { '1': 'UI, gráficos y rendimiento', '1.1': 'UI', '1.2': 'Gráficos', '1.3': 'Rendimiento', '1.4': 'Diálogos', '2': 'Animaciones', '3': 'Razas y cosméticos', '3.1': 'Razas nuevas', '3.2': 'Ediciones de razas', '3.3': 'Pelo y cuerpo', '4': 'Inicios, NPC menores y animales', '4.1': 'Inicios de partida', '4.2': 'Reclutas', '4.3': 'Animales', '4.4': 'Objetos de animales', '5': 'Facciones y recompensas', '5.1': 'Ediciones de facciones', '5.2': 'Facciones menores', '5.3': 'Recompensas (bounties)', '6': 'Edificios', '6.1': 'Ediciones de edificios', '6.2': 'Edificios nuevos', '6.3': 'Muebles', '6.4': 'Estaciones de fabricación', '6.5': 'Gimnasio', '7': 'Armaduras y armas', '7.1': 'Armaduras', '7.2': 'Ropa y sombreros', '7.3': 'Armas', '7.4': 'Extremidades', '7.5': 'Objetos y herramientas', '8': 'Overhauls y cambios del mundo', '8.1': 'Combate', '8.2': 'Overhaul del mundo', '8.3': 'IA', '9': 'Parches', '9.1': 'Parches de facciones y razas', '9.2': 'Parches de animaciones', '9.3': 'Parches de animales', '9.4': 'Parches de edificios', '9.5': 'Parches de armaduras', '9.6': 'Parches de armas', '9.7': 'Parches de extremidades', '9.8': 'Parches de objetos', '10': 'Economía', '10.1': 'Economía (tiendas)', '10.2': 'Economía (dinero)', '11': 'Varios', '12': 'Opcional' };
-const CODIGOS = Object.keys(SECC);
+// Las claves enteras ('2', '11') de un objeto JS van antes que '1.1': ordenar siempre numéricamente.
+const cmpSec = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if (x[i] === undefined) return -1; if (y[i] === undefined) return 1; if (x[i] !== y[i]) return x[i] - y[i]; } return 0; };
+const CODIGOS = Object.keys(SECC).sort(cmpSec);
 const macro = (s) => s.split('.')[0];
 const nomSec = (s) => `${s} ${SECC[s] || ''}`;
 
@@ -469,7 +471,7 @@ function datosEjemplo() {
   const mods = [];
   const separadores = [];
   const usados = new Set();
-  for (const sec of Object.keys(PESO)) {
+  for (const sec of Object.keys(PESO).sort(cmpSec)) {
     const m = macro(sec);
     if (!separadores.some((s) => s.codigo === m)) separadores.push({ antesDePos: mods.length + 1, codigo: m, linea: `[${m}]----------[${SECC[m]}]----------.mod`, nombre: SECC[m] });
     for (let i = 0; i < PESO[sec]; i++) {

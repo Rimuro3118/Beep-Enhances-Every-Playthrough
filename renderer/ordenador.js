@@ -24,6 +24,19 @@
   let pendiente = null; // { tipo: 'aplicar'|'restaurar', respaldo? }
   let filtroConflictos = 'todos';
   let verFueraSemaforo = false;
+  let verTodo = false; // simple mode: only what changes
+  let opcionesRestauradas = false;
+  const { conteos, soloCambios } = window.BeepVista;
+
+  function restaurarOpciones() {
+    if (opcionesRestauradas) return;
+    opcionesRestauradas = true;
+    const guardado = config && config.ordenador;
+    if (guardado) {
+      $('ord-juntos').checked = !!guardado.juntos;
+      $('ord-guias').checked = guardado.usarGuias !== false;
+    }
+  }
 
   lista.setAttribute('aria-label', t('ordenador.titulo'));
 
@@ -64,11 +77,7 @@
   function abrir() {
     panel.classList.remove('hidden');
     document.body.classList.add('ordenador-abierto');
-    const guardado = config && config.ordenador;
-    if (guardado) {
-      $('ord-juntos').checked = !!guardado.juntos;
-      $('ord-guias').checked = guardado.usarGuias !== false;
-    }
+    restaurarOpciones();
     cargarRespaldos();
     if (!informe) analizar();
     else lista.focus();
@@ -84,6 +93,7 @@
   // ---------- analysis ----------
   async function analizar() {
     if (ocupado || !config || !config.gamePath) return;
+    restaurarOpciones();
     ocupado = true;
     btnAnalizar.disabled = true;
     btnAplicar.disabled = true;
@@ -107,6 +117,7 @@
       btnAnalizar.disabled = false;
       lista.removeAttribute('aria-busy');
       panel.classList.remove('ord-cargando');
+      document.dispatchEvent(new Event('beep:informe'));
     }
   }
   const limpiarError = (err) => String((err && err.message) || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
@@ -199,6 +210,19 @@
     vacio.classList.add('hidden');
     const frag = document.createDocumentFragment();
     const todas = informe.detalle;
+    if (!verTodo) {
+      for (const x of soloCambios(todas, informe.diff)) {
+        if (x.d) frag.append(filaLista(x.d, [x.d], 0));
+        else {
+          const li = el('li', 'ord-plegado');
+          li.setAttribute('role', 'presentation');
+          li.append(el('span', null, t('ordenador.sinCambiosN', { n: x.sinCambios })), el('span', 'ord-plegado-rango', x.desde === x.hasta ? `#${x.desde}` : `#${x.desde}–#${x.hasta}`));
+          frag.append(li);
+        }
+      }
+      lista.append(frag);
+      return;
+    }
     const juntos = $('ord-juntos').checked;
     // "Together in [9]" is only a view: the real positions (and mods.cfg) do not change.
     const esHijo = (d) => (d.nivel || 0) > 0;
@@ -371,10 +395,10 @@
     const cont = $('ord-panel-avisos');
     cont.textContent = '';
     const avisos = informe ? informe.avisos : [];
-    const relevantes = avisos.filter((a) => a.nivel !== 'info');
+    const cu = conteos(informe);
     const n = $('ord-n-avisos');
-    n.textContent = relevantes.length ? String(relevantes.length) : '';
-    n.className = `ord-n${avisos.some((a) => a.nivel === 'critico') ? ' ord-n-crit' : relevantes.length ? ' ord-n-warn' : ''}`;
+    n.textContent = cu.criticos + cu.avisos ? String(cu.criticos + cu.avisos) : '';
+    n.className = `ord-n${cu.criticos ? ' ord-n-crit' : cu.avisos ? ' ord-n-warn' : ''}`;
     if (!informe) return;
     pintarChecklist(cont);
     if (!avisos.length) {
@@ -561,16 +585,16 @@ ${p.b}`;
     barra.textContent = '';
     if (!informe) return;
     const dif = informe.diff;
-    const bajas = informe.detalle.filter((d) => d.seccionSugerida && !d.override).length;
-    const criticos = informe.avisos.filter((a) => a.nivel === 'critico').length;
+    const cu = conteos(informe);
     const item = (texto, tono) => barra.append(el('span', `ord-dato${tono ? ` ord-tono-${tono}` : ''}`, texto));
     item(t('ordenador.rMods', { n: informe.detalle.length }));
-    item(t('ordenador.rMueven', { n: dif.movidos.length }), dif.movidos.length ? null : 'ok');
+    item(t('vista.cambios', { n: cu.cambios }), cu.cambios ? null : 'ok');
     if (dif.activados.length) item(t('ordenador.rActivados', { n: dif.activados.length }), 'warn');
-    if (bajas) item(t('ordenador.rConfirmar', { n: bajas }), 'warn');
+    if (cu.porConfirmar) item(t('ordenador.rConfirmar', { n: cu.porConfirmar }), 'warn');
     const auto = informe.detalle.filter((d) => d.automatico).length;
     if (auto) item(t('ordenador.rAuto', { n: auto }));
-    if (criticos) item(t('ordenador.rCriticos', { n: criticos }), 'crit');
+    if (cu.criticos) item(t('vista.criticos', { n: cu.criticos }), 'crit');
+    if (cu.avisos) item(t('vista.avisos', { n: cu.avisos }), 'warn');
     if (informe.conflictos) {
       const r = informe.conflictos.propuesto.resumen;
       item(t('ordenador.rConflictos', { rojo: r.rojo, ambar: r.ambar, verde: r.verde }), r.rojo ? 'crit' : r.ambar ? 'warn' : 'ok');
@@ -585,9 +609,14 @@ ${p.b}`;
     pintarConflictos();
     pintarOverrides();
     const hay = !!(informe && informe.lineas.length);
-    const cambia = hay && informe.diff.movidos.length + informe.diff.activados.length + informe.diff.quitados.length > 0;
+    const n = conteos(informe).cambios;
+    const cambia = hay && n > 0;
     btnAplicar.disabled = !hay || !informe.escribible || !cambia;
-    $('ord-resumen-cambios').textContent = !hay ? '' : cambia ? t('ordenador.codigo', { ficha: informe.ficha }) : t('ordenador.yaOrdenado');
+    btnAplicar.textContent = cambia ? t('ordenador.aplicarN', { n }) : t('ordenador.aplicar');
+    $('ord-resumen-cambios').textContent = !hay ? '' : cambia ? t('vista.sinAplicar', { n }) : t('ordenador.yaOrdenado');
+    $('ord-resumen-cambios').title = hay && cambia ? t('ordenador.codigo', { ficha: informe.ficha }) : '';
+    $('ord-f-n-cambios').textContent = hay ? String(n) : '';
+    $('ord-f-n-todo').textContent = informe ? String(informe.detalle.length) : '';
   }
 
   function seleccionar(archivo, mostrar) {
@@ -733,6 +762,21 @@ ${p.b}`;
   }
 
   // ---------- events ----------
+  function ponerFiltro(todo) {
+    verTodo = todo;
+    for (const [id, activa] of [['ord-f-cambios', !todo], ['ord-f-todo', todo]]) {
+      $(id).classList.toggle('activa', activa);
+      $(id).setAttribute('aria-pressed', String(activa));
+    }
+    pintarLista();
+  }
+  $('ord-f-cambios').addEventListener('click', () => ponerFiltro(false));
+  $('ord-f-todo').addEventListener('click', () => ponerFiltro(true));
+  $('ord-descartar').addEventListener('click', cerrar); // the proposal is never saved: closing discards it
+  // The main screen sorts its saved order by section with this analysis (cache only, no waiting on Steam).
+  document.addEventListener('beep:mods-cargados', analizar);
+  window.BeepOrdenador = { informe: () => informe, abrir, abierto: () => !panel.classList.contains('hidden'), aplicar: () => btnAplicar.click() };
+
   $('ordenador-btn').addEventListener('click', abrir);
   $('ord-cerrar').addEventListener('click', cerrar);
   btnAnalizar.addEventListener('click', analizar);

@@ -1,0 +1,87 @@
+// Pure helpers shared by the main screen and the sorter panel (and the tests): the saved order
+// grouped by section, the one count of warnings every screen shows, and "only what changes".
+(function (root) {
+  /** Section codes compared as numbers: 1 < 1.1 < 2 < 9.8 < 10 < 10.1 < 11 < 12. */
+  function compararSecciones(a, b) {
+    const x = String(a).split('.').map(Number);
+    const y = String(b).split('.').map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+      if (x[i] === undefined) return -1;
+      if (y[i] === undefined) return 1;
+      if (x[i] !== y[i]) return x[i] - y[i];
+    }
+    return 0;
+  }
+
+  const esSeparador = (archivo) => /^\[\d+(\.\d+)*\]/.test(archivo);
+  const seccionDe = (d) => (d ? d.seccion || d.seccionSugerida || d.seccionHeredada || null : null);
+
+  /**
+   * The saved mods.cfg order, untouched, cut into runs of the same section (a new header each time
+   * the section changes, so an unsorted mods.cfg shows its real order, not the proposal's).
+   * @param {string[]} ordenActual  mods.cfg lines
+   * @param {object[]} detalle      analysis rows (archivo, seccion, seccionSugerida, seccionHeredada…)
+   * @param {{codigo:string,nombre:string}[]} secciones
+   */
+  function agruparGuardado(ordenActual, detalle, secciones) {
+    const porArchivo = new Map((detalle || []).map((d) => [d.archivo.toLowerCase(), d]));
+    const nombre = new Map((secciones || []).map((s) => [s.codigo, s.nombre]));
+    const grupos = [];
+    (ordenActual || []).forEach((archivo, i) => {
+      const d = porArchivo.get(archivo.toLowerCase());
+      const codigo = seccionDe(d);
+      let g = grupos[grupos.length - 1];
+      // A patch right under its parent's group stays there (it is glued to its parent, not a new section).
+      const bajoSuPadre = g && d && d.padre && g.archivos.has(d.padre.toLowerCase());
+      if (!g || (g.codigo !== codigo && !bajoSuPadre)) {
+        g = { codigo, nombre: codigo ? nombre.get(codigo) || '' : '', filas: [], archivos: new Set() };
+        grupos.push(g);
+      }
+      g.archivos.add(archivo.toLowerCase());
+      g.filas.push({ pos: i + 1, archivo, d: d || null, separador: esSeparador(archivo) });
+    });
+    for (const g of grupos) {
+      g.mods = g.filas.filter((f) => !f.separador).length;
+      delete g.archivos;
+    }
+    return grupos;
+  }
+
+  /** The one count every screen shows (header, banner, tab, Play button). */
+  function conteos(informe) {
+    if (!informe) return { cambios: 0, criticos: 0, avisos: 0, porConfirmar: 0 };
+    const dif = informe.diff || { movidos: [], activados: [], quitados: [] };
+    const av = informe.avisos || [];
+    return {
+      cambios: dif.movidos.length + dif.activados.length + dif.quitados.length,
+      criticos: av.filter((a) => a.nivel === 'critico').length,
+      avisos: av.filter((a) => a.nivel === 'aviso').length,
+      porConfirmar: (informe.detalle || []).filter((d) => d.porConfirmar).length,
+    };
+  }
+
+  /**
+   * Proposal rows with the unchanged runs folded: [{ d } | { sinCambios: n, desde, hasta }].
+   * A row changes if it moved (relative order) or is new in mods.cfg.
+   */
+  function soloCambios(detalle, diff) {
+    const cambia = new Set([...(diff.movidos || []), ...(diff.activados || [])].map((x) => x.archivo.toLowerCase()));
+    const out = [];
+    for (const d of detalle) {
+      if (cambia.has(d.archivo.toLowerCase())) {
+        out.push({ d });
+        continue;
+      }
+      const ultimo = out[out.length - 1];
+      if (ultimo && ultimo.sinCambios) {
+        ultimo.sinCambios++;
+        ultimo.hasta = d.posicion;
+      } else out.push({ sinCambios: 1, desde: d.posicion, hasta: d.posicion });
+    }
+    return out;
+  }
+
+  const api = { compararSecciones, agruparGuardado, conteos, soloCambios, esSeparador };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BeepVista = api;
+})(typeof window !== 'undefined' ? window : globalThis);
