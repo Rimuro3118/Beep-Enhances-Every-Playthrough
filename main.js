@@ -5,7 +5,6 @@ const modDiscovery = require('./lib/mod-discovery');
 const loadOrder = require('./lib/load-order');
 const steamDetect = require('./lib/steam-detect');
 const steamApi = require('./lib/steam-api');
-const updater = require('./lib/updater');
 
 const ordenador = require('./lib/ordenador');
 
@@ -380,23 +379,7 @@ ipcMain.handle('diff-sector-conflict', (event, zonePathsByMod, gamePath, zx, zy)
   return callWorker('diff-sector-conflict', { zonePathsByMod, gamePath, zx, zy }, event.sender).catch(() => null);
 });
 
-// Updater
-ipcMain.handle('check-for-update', () => {
-  return updater.checkForUpdate();
-});
-
-ipcMain.handle('download-update', async (_event, downloadUrl) => {
-  const appPath = path.dirname(app.getPath('exe'));
-  const result = await updater.downloadAndApplyUpdate(downloadUrl, appPath);
-  if (result.success) {
-    // Relaunch after a short delay
-    setTimeout(() => {
-      app.relaunch();
-      app.exit(0);
-    }, 1000);
-  }
-  return result;
-});
+// Sin actualizaciones automáticas: esta versión nunca se reemplaza con la del repo original.
 
 ipcMain.handle('open-external', (_event, url) => {
   shell.openExternal(url);

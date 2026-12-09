@@ -35,8 +35,6 @@ contextBridge.exposeInMainWorld('api', {
   },
   diffSector: (zonePath, gamePath, zx, zy) => ipcRenderer.invoke('diff-sector', zonePath, gamePath, zx, zy),
   diffSectorConflict: (zonePathsByMod, gamePath, zx, zy) => ipcRenderer.invoke('diff-sector-conflict', zonePathsByMod, gamePath, zx, zy),
-  checkForUpdate: () => ipcRenderer.invoke('check-for-update'),
-  downloadUpdate: (url) => ipcRenderer.invoke('download-update', url),
   launchGame: (gamePath) => ipcRenderer.invoke('launch-game', gamePath),
   launchFcs: (gamePath) => ipcRenderer.invoke('launch-fcs', gamePath),
   openModsFolder: (gamePath) => ipcRenderer.invoke('open-mods-folder', gamePath),

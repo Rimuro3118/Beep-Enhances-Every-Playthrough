@@ -29,3 +29,18 @@ test('main.js, preload.js y los scripts del renderer compilan', () => {
     execFileSync(process.execPath, ['--check', path.join(raiz, f)]);
   }
 });
+
+// Nuestra versión nunca se actualiza sola desde el GitHub de Derthi: una actualización
+// automática reemplazaría esta app por la original.
+test('no busca ni instala actualizaciones del repo original', () => {
+  assert.ok(!fs.existsSync(path.join(raiz, 'lib', 'updater.js')));
+  for (const f of ['main.js', 'preload.js', 'renderer/app.js', 'renderer/index.html']) {
+    const fuente = fs.readFileSync(path.join(raiz, f), 'utf8');
+    assert.doesNotMatch(fuente, /api\.github\.com|releases\/latest|check-for-update|download-update|checkForUpdate|update-btn/, f);
+  }
+});
+
+test('la licencia MIT y el copyright de Derthi van junto al .exe', () => {
+  assert.match(fs.readFileSync(path.join(raiz, 'LICENSE'), 'utf8'), /MIT License[\s\S]*Copyright \(c\) 2026 Derthi/);
+  assert.ok([].concat(build.extraFiles || []).includes('LICENSE'), 'LICENSE no está en build.extraFiles');
+});

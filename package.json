@@ -27,6 +27,9 @@
       "icon": "icon.png",
       "category": "Game"
     },
+    "extraFiles": [
+      "LICENSE"
+    ],
     "files": [
       "main.js",
       "preload.js",

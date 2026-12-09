@@ -70,6 +70,16 @@ Prueba: desactivar temporalmente las decisiones (sin borrarlas) y mostrar dónde
 - Scripts de la skill kenshi-modlist-architect (`workshop_info.py`, `build_inventory.py`) aún leen páginas HTML del Workshop: no usarlos sin `--sin-requisitos` hasta adaptarlos.
 - Los 9 idiomas restantes del panel Ordenador.
 
+### .exe portable (hecho)
+- `npm run build` genera `dist/win-unpacked/BEEP Kenshi Mod Manager.exe` (portable, sin instalar; `dist/` fuera de git). Lleva kenshi-sorter dentro del asar y `LICENSE` junto al .exe (`build.extraFiles`).
+- Sin actualizaciones automáticas: se quitó `lib/updater.js` (buscaba releases en el GitHub de Derthi y podía reemplazar la app). Prueba en `tests/empaquetado.test.js`.
+- Acceso directo «BEEP» en el escritorio → ese .exe con el perfil normal (config en `%APPDATA%\kenshi-mod-manager`, decisiones y colección en `%LOCALAPPDATA%\kenshi-sorter`).
+
+### Antes de publicar
+- Nombre propio para nuestra versión (no publicarla como «BEEP Kenshi Mod Manager» de Derthi).
+- Créditos a Derthi: mantener `LICENSE` (MIT, «Copyright (c) 2026 Derthi») y mencionarlo en el README y en la app.
+- Revisar o reemplazar las imágenes de Beep (`renderer/Beep.jpg`, `renderer/BeepFull.webp`, iconos) y el mapa de Kenshi (`renderer/kenshi-map.jpg`).
+
 ### Bloque C, fase 1 (hecha; esperando revisión)
 - Pantalla principal = orden guardado de mods.cfg agrupado por secciones (`renderer/principal.js`); barra con Ordenar, Guardar orden, Jugar y Herramientas (el resto, y la vista clásica de columnas, en el menú). Jugar en esta vista no escribe mods.cfg y pregunta si hay críticos o cambios sin aplicar.
 - Ordenador simple: «Solo lo que cambia» (tramos sin cambios plegados) / «Todo», Descartar y «Aplicar N cambios».
