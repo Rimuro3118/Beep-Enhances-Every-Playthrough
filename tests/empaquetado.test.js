@@ -34,9 +34,9 @@ test('main.js, preload.js y los scripts del renderer compilan', () => {
 // automática reemplazaría esta app por la original.
 test('no busca ni instala actualizaciones del repo original', () => {
   assert.ok(!fs.existsSync(path.join(raiz, 'lib', 'updater.js')));
-  for (const f of ['main.js', 'preload.js', 'renderer/app.js', 'renderer/index.html']) {
+  for (const f of ['main.js', 'preload.js', 'renderer/app.js', 'renderer/index.html', 'package.json']) {
     const fuente = fs.readFileSync(path.join(raiz, f), 'utf8');
-    assert.doesNotMatch(fuente, /api\.github\.com|releases\/latest|check-for-update|download-update|checkForUpdate|update-btn/, f);
+    assert.doesNotMatch(fuente, /api\.github\.com|releases\/latest|check-for-update|download-update|checkForUpdate|update-btn|github\.com\/Derthi/, f);
   }
 });
 

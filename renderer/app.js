@@ -331,7 +331,7 @@ document.getElementById('tutorial-folder-setup-btn').addEventListener('click', (
 
 // GitHub link
 document.getElementById('github-btn').addEventListener('click', () => {
-  window.api.openExternal('https://github.com/Derthi/BEEP-Kenshi-Mod-Manager');
+  window.api.openExternal('https://github.com/Rimuro3118/Beep-Enhances-Every-Playthrough');
 });
 
 // Pin Uncategorized toggle
