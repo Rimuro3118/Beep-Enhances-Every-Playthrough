@@ -48,6 +48,6 @@
     "sharp": "^0.34.5"
   },
   "dependencies": {
-    "kenshi-sorter": "file:../kenshi-sorter"
+    "kenshi-sorter": "github:Rimuro3118/kenshi-sorter#v1.0.1"
   }
 }
