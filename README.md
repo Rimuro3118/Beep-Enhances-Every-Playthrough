@@ -103,6 +103,8 @@ Open an issue with your mod count and, if you can, your exported decisions. The 
 
 Works with the **Steam** and **GOG** versions of Kenshi. Windows 64-bit. Linux support is inherited from the original but has not been tested in this version.
 
+BEEP also has a [Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3855172545). It only hosts an empty placeholder mod: the app itself is downloaded from Releases, and subscribing does not change your game.
+
 ### Credits
 
 - **Luis (@Rimuro3118)**: this fork, the `kenshi-sorter` engine and all the new features, developed with the support of AI (Claude, by Anthropic).
@@ -204,6 +206,8 @@ Abre un issue con tu número de mods y, si puedes, tus decisiones exportadas. Cu
 3. Tus ajustes se guardan en `%APPDATA%\kenshi-mod-manager`, y la caché y las decisiones del Ordenador en `%LOCALAPPDATA%\kenshi-sorter`.
 
 Funciona con las versiones de **Steam** y **GOG** de Kenshi. Windows de 64 bits. El soporte de Linux viene del original, pero no se ha probado en esta versión.
+
+BEEP también tiene [página en el Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855172545). Solo contiene un mod vacío de presentación: la app se descarga desde Releases, y suscribirte no cambia tu partida.
 
 ### Créditos
 
