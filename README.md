@@ -63,6 +63,7 @@ Category columns with drag and drop, deep conflict detection (records, level dat
 - A scrollable, searchable "Move to category" menu.
 - Exact dependency matching, plus Linux path fixes.
 - Updated to Electron 45.
+- A safer built-in browser: it only loads Steam and Nexus Mods pages. Any other link (YouTube, Discord, GitHub…) opens in your default browser.
 - Conflict detection runs in a background process (1.2.11, lurmoumu).
 - A fix for AI Sort Import silently doing nothing (1.2.12, lurmoumu).
 
@@ -164,6 +165,7 @@ Columnas por categoría con arrastrar y soltar, detección profunda de conflicto
 - Menú «Mover a categoría» con barra de desplazamiento y buscador.
 - Dependencias con coincidencia exacta y arreglos de rutas en Linux.
 - Actualizado a Electron 45.
+- Navegador integrado más seguro: solo carga páginas de Steam y Nexus Mods. Cualquier otro enlace (YouTube, Discord, GitHub…) se abre en tu navegador predeterminado.
 - La detección de conflictos corre en un proceso aparte (1.2.11, lurmoumu).
 - Arreglo de la importación del orden por IA, que antes no hacía nada sin avisar (1.2.12, lurmoumu).
 
