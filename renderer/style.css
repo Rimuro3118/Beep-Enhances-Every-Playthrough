@@ -3320,6 +3320,19 @@ body.ordenador-abierto { overflow: hidden; }
 .vs-nota { color: var(--text-faint); font-size: 11.5px; }
 .vs-separador .vs-nombre { color: var(--text-3); }
 
+/* command palette (Ctrl+K) */
+.paleta-fondo { position: fixed; inset: 0; z-index: 2100; background: rgba(0, 0, 0, 0.45); display: flex; justify-content: center; align-items: flex-start; padding-top: 14vh; }
+.paleta { width: min(560px, 90vw); background: var(--surface-1); border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.paleta-lista { list-style: none; margin: 6px 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.paleta-lista li { display: flex; gap: 10px; align-items: baseline; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-family: var(--mono); font-size: 12.5px; }
+.paleta-lista li .vs-pos { min-width: 3.5em; }
+.paleta-lista li .paleta-titulo { color: var(--text-3); font-family: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paleta-lista li[aria-selected="true"] { background: var(--accent-bg-strong); }
+.paleta-vacio { padding: 8px; color: var(--text-3); font-size: 12.5px; }
+.paleta-salto { animation: paleta-salto 1.2s ease-out; }
+@keyframes paleta-salto { from { box-shadow: inset 0 0 0 2px var(--accent); } to { box-shadow: inset 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) { .paleta-salto { animation: none; } }
+
 /* sorter, simple mode */
 .ord-filtros { display: flex; gap: 6px; padding: 7px 16px; border-bottom: 1px solid var(--line); }
 .ord-filtro { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 13px; background: none; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }

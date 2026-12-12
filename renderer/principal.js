@@ -174,4 +174,110 @@ function textoFalta(c) {
   document.addEventListener('beep:informe', pintar);
   // The sorter opens and closes over this screen: keep "Save order" in step.
   new MutationObserver(pintarGuardar).observe($('ordenador'), { attributes: true, attributeFilter: ['class'] });
+
+  // ---------- Command palette (Ctrl+K): find a mod by name and jump to it ----------
+  const paleta = $('paleta');
+  const paletaInput = $('paleta-input');
+  const paletaLista = $('paleta-lista');
+  let resultados = [];
+  let elegido = 0;
+  let focoPrevio = null;
+
+  const clasica = () => !!(config && config.vistaClasica);
+  const filaDe = (archivo) => clasica()
+    ? columnas.querySelector(`.mod-card[data-filename="${CSS.escape(archivo)}"]`)
+    : lista.querySelector(`.vs-fila[data-archivo="${CSS.escape(archivo)}"]`);
+
+  /** What the current view shows, in its order: only mods the palette can jump to. */
+  function candidatos() {
+    if (clasica()) {
+      return [...columnas.querySelectorAll('.mod-card[data-filename]')]
+        .filter((c) => c.offsetParent !== null)
+        .map((c) => ({ archivo: c.dataset.filename, titulo: c.title || '', pos: '' }));
+    }
+    return [...lista.querySelectorAll('.vs-fila')].map((li) => ({
+      archivo: li.dataset.archivo, titulo: li.title || '', pos: li.querySelector('.vs-pos').textContent,
+    }));
+  }
+
+  function pintarPaleta() {
+    resultados = BeepVista.buscarMods(candidatos(), paletaInput.value, 12);
+    elegido = Math.min(elegido, Math.max(resultados.length - 1, 0));
+    paletaLista.textContent = '';
+    resultados.forEach((r, i) => {
+      const li = el('li');
+      li.id = `paleta-op-${i}`;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(i === elegido));
+      if (r.pos) li.append(el('span', 'vs-pos', r.pos));
+      li.append(el('span', '', r.archivo));
+      if (r.titulo) li.append(el('span', 'paleta-titulo', r.titulo));
+      li.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the input
+      li.addEventListener('click', () => saltar(r.archivo));
+      paletaLista.append(li);
+    });
+    if (resultados.length) {
+      paletaInput.setAttribute('aria-activedescendant', `paleta-op-${elegido}`);
+      $(`paleta-op-${elegido}`).scrollIntoView({ block: 'nearest' });
+    } else paletaInput.removeAttribute('aria-activedescendant');
+    $('paleta-vacio').classList.toggle('hidden', !paletaInput.value.trim() || resultados.length > 0);
+  }
+
+  function abrirPaleta() {
+    focoPrevio = document.activeElement;
+    paletaInput.value = '';
+    elegido = 0;
+    paleta.classList.remove('hidden');
+    pintarPaleta();
+    paletaInput.focus();
+  }
+
+  function cerrarPaleta(devolverFoco = true) {
+    paleta.classList.add('hidden');
+    if (devolverFoco && focoPrevio && focoPrevio.isConnected) focoPrevio.focus();
+  }
+
+  /** Selects the mod as a click would (detail panel included) and scrolls it into view. */
+  function saltar(archivo) {
+    cerrarPaleta(false);
+    const antes = filaDe(archivo);
+    if (!antes) return;
+    antes.click();
+    const fila = filaDe(archivo) || antes; // the classic view repaints its cards on click
+    fila.scrollIntoView({ block: 'center' });
+    fila.classList.remove('paleta-salto');
+    void fila.offsetWidth; // restart the highlight if the same row is picked twice
+    fila.classList.add('paleta-salto');
+    (clasica() ? fila : lista).focus({ preventScroll: true });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'k') return;
+    // Not over the sorter or an open dialog: the palette only jumps in the main list.
+    if (!$('ordenador').classList.contains('hidden') || document.querySelector('.modal-overlay:not(.hidden)')) return;
+    e.preventDefault();
+    if (paleta.classList.contains('hidden')) abrirPaleta();
+    else cerrarPaleta();
+  });
+  paletaInput.addEventListener('input', () => {
+    elegido = 0;
+    pintarPaleta();
+  });
+  paletaInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (resultados.length) elegido = (elegido + (e.key === 'ArrowDown' ? 1 : -1) + resultados.length) % resultados.length;
+      pintarPaleta();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (resultados[elegido]) saltar(resultados[elegido].archivo);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      cerrarPaleta();
+    }
+  });
+  paleta.addEventListener('mousedown', (e) => {
+    if (e.target === paleta) cerrarPaleta();
+  });
 })();

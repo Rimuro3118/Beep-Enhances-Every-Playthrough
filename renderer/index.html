@@ -343,6 +343,17 @@ Test.mod</pre>
         <ol id="vs-lista" class="vs-lista" tabindex="0"></ol>
       </div>
 
+      <!-- Command palette (Ctrl+K): find a mod by name and jump to it in the list -->
+      <div id="paleta" class="paleta-fondo hidden">
+        <div class="paleta" role="dialog" aria-modal="true" aria-labelledby="paleta-input">
+          <input type="text" id="paleta-input" class="modal-input" autocomplete="off" spellcheck="false"
+            role="combobox" aria-expanded="true" aria-controls="paleta-lista" aria-autocomplete="list"
+            data-i18n-placeholder="paleta.buscar" placeholder="Search a mod by name…">
+          <ul id="paleta-lista" class="paleta-lista" role="listbox"></ul>
+          <div id="paleta-vacio" class="paleta-vacio hidden" data-i18n="paleta.sinResultados">No mod matches</div>
+        </div>
+      </div>
+
       <!-- Columns Wrapper (search + categories): the classic view, from Tools -->
       <div class="columns-wrapper hidden">
         <div class="global-search-bar">

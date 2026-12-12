@@ -94,7 +94,32 @@
     return partes.join(' · ');
   }
 
-  const api = { compararSecciones, agruparGuardado, conteos, soloCambios, esSeparador, textoRespaldo };
+  /**
+   * Command palette search: mods whose file name or title contain every word typed, best first
+   * (name starts with it, then a word of the name does, then anywhere; ties keep list order).
+   * @param {{archivo:string, titulo?:string}[]} items
+   * @returns the matching items, at most max
+   */
+  function buscarMods(items, consulta, max = 8) {
+    const q = String(consulta || '').toLowerCase().trim();
+    if (!q) return [];
+    const palabras = q.split(/\s+/);
+    const inicioPalabra = (s) => {
+      for (let k = s.indexOf(q); k >= 0; k = s.indexOf(q, k + 1)) if (k === 0 || !/[a-z0-9]/.test(s[k - 1])) return true;
+      return false;
+    };
+    const res = [];
+    (items || []).forEach((it, i) => {
+      const nombre = it.archivo.toLowerCase().replace(/\.mod$/, '');
+      const texto = `${nombre} ${(it.titulo || '').toLowerCase()}`;
+      if (!palabras.every((p) => texto.includes(p))) return;
+      const rango = nombre.startsWith(q) ? 0 : inicioPalabra(nombre) ? 1 : nombre.includes(q) ? 2 : 3;
+      res.push({ it, rango, i });
+    });
+    return res.sort((a, b) => a.rango - b.rango || a.i - b.i).slice(0, max).map((r) => r.it);
+  }
+
+  const api = { compararSecciones, agruparGuardado, conteos, soloCambios, esSeparador, textoRespaldo, buscarMods };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BeepVista = api;
 })(typeof window !== 'undefined' ? window : globalThis);

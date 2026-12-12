@@ -528,6 +528,8 @@
   "toolbar.herramientas": "Herramientas",
   "toolbar.vistaColumnas": "Vista clásica (columnas)",
   "toolbar.vistaSecciones": "Vista por secciones",
+  "paleta.buscar": "Busca un mod por nombre… (↑↓ para elegir, Enter para saltar)",
+  "paleta.sinResultados": "Ningún mod coincide",
   "vista.colMod": "Mod (orden guardado en mods.cfg)",
   "vista.colEstado": "Estado",
   "vista.sinSeccion": "Sin sección",

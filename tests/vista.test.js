@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { compararSecciones, agruparGuardado, conteos, soloCambios, textoRespaldo } = require('../renderer/vista');
+const { compararSecciones, agruparGuardado, conteos, soloCambios, textoRespaldo, buscarMods } = require('../renderer/vista');
 
 const ESPERADO = ['1', '1.1', '1.2', '2', '3', '3.1', '5.2', '7', '7.1', '9', '9.1', '9.8', '10', '10.1', '10.2', '11', '12'];
 
@@ -73,4 +73,22 @@ test('700 mods: agrupar y plegar en poco tiempo', () => {
   soloCambios(detalle, { movidos: detalle.filter((_, i) => i % 17 === 0), activados: [] });
   assert.equal(g.reduce((n, x) => n + x.filas.length, 0), 700);
   assert.ok(performance.now() - t0 < 100);
+});
+
+test('buscarMods: todas las palabras, sin mayúsculas, el nombre que empieza así primero', () => {
+  const items = [
+    { archivo: 'Better Hives.mod' },
+    { archivo: 'Hive Overhaul.mod', titulo: 'Hives rework' },
+    { archivo: 'Dark UI.mod' },
+    { archivo: 'Cosas.mod', titulo: 'Hive armor pack' },
+    { archivo: 'Archive tools.mod' },
+  ];
+  const nombres = (q, max) => buscarMods(items, q, max).map((x) => x.archivo);
+  assert.deepEqual(nombres('hive'), ['Hive Overhaul.mod', 'Better Hives.mod', 'Archive tools.mod', 'Cosas.mod']);
+  assert.deepEqual(nombres('HIVE armor'), ['Cosas.mod'], 'también busca en el título');
+  assert.deepEqual(nombres('ui dark'), ['Dark UI.mod'], 'palabras en cualquier orden');
+  assert.deepEqual(nombres('hive', 2), ['Hive Overhaul.mod', 'Better Hives.mod']);
+  assert.deepEqual(nombres('   '), []);
+  assert.deepEqual(nombres('[1]'), [], 'caracteres de regex no rompen');
+  assert.deepEqual(nombres('.mod'), [], 'la extensión no cuenta');
 });
