@@ -7,3 +7,6 @@ Thumbs.db
 # Ordenador: caché de Steam y resultados locales
 tools/sorter/cache/
 tools/sorter/salida/
+
+# Material para Steam Workshop (no se sube a GitHub)
+steam-workshop-release/

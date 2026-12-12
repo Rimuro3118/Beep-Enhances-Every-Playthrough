@@ -75,10 +75,12 @@ Prueba: desactivar temporalmente las decisiones (sin borrarlas) y mostrar dónde
 - Sin actualizaciones automáticas: se quitó `lib/updater.js` (buscaba releases en el GitHub de Derthi y podía reemplazar la app). Prueba en `tests/empaquetado.test.js`.
 - Acceso directo «BEEP» en el escritorio → ese .exe con el perfil normal (config en `%APPDATA%\kenshi-mod-manager`, decisiones y colección en `%LOCALAPPDATA%\kenshi-sorter`).
 
-### Antes de publicar
-- Nombre propio para nuestra versión (no publicarla como «BEEP Kenshi Mod Manager» de Derthi).
-- Créditos a Derthi: mantener `LICENSE` (MIT, «Copyright (c) 2026 Derthi») y mencionarlo en el README y en la app.
-- Revisar o reemplazar las imágenes de Beep (`renderer/Beep.jpg`, `renderer/BeepFull.webp`, iconos) y el mapa de Kenshi (`renderer/kenshi-map.jpg`).
+### Antes de publicar (completado, 2026-12-12)
+- [x] Nombre: se mantiene BEEP como «Beep Enhances Every Playthrough» (repo `Rimuro3118/Beep-Enhances-Every-Playthrough`).
+- [x] Créditos a Derthi: `LICENSE` MIT intacto; créditos en el README y en las notas del release.
+- [x] Imágenes revisadas: `Beep.jpg`, `BeepFull.webp` e iconos son capturas del juego; el mapa se mantiene.
+- [x] Publicado: release `v1.3.0` público (zip portable) y `Rimuro3118/kenshi-sorter` público (dependencia `github:…#v1.0.1`).
+- Steam Workshop: material en `steam-workshop-release/` (ignorado por git): `.mod` vacío, `preview.jpg` y `descripcion-steam.txt`.
 
 ### Bloque C, fase 1 (hecha; esperando revisión)
 - Pantalla principal = orden guardado de mods.cfg agrupado por secciones (`renderer/principal.js`); barra con Ordenar, Guardar orden, Jugar y Herramientas (el resto, y la vista clásica de columnas, en el menú). Jugar en esta vista no escribe mods.cfg y pregunta si hay críticos o cambios sin aplicar.
