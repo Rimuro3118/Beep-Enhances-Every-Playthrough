@@ -4,7 +4,7 @@ Guía para Claude Code en este repositorio. Todo en español.
 
 ## Proyecto
 
-BEEP Kenshi Mod Manager: app Electron (CommonJS, `require`) para ordenar mods de Kenshi (mods.cfg), detectar conflictos y dependencias. Fork propio; el trabajo va en la rama `mejoras`. Remotos: `origin` (original) y `lurmou` (fork con v1.2.11–1.2.12).
+BEEP Kenshi Mod Manager: app Electron (CommonJS, `require`) para ordenar mods de Kenshi (mods.cfg), detectar conflictos y dependencias. Fork propio; el trabajo va en la rama `mejoras`. Remotos: `origin` (original de Derthi), `lurmou` (fork con v1.2.11–1.2.12) y `mio` (repo propio Rimuro3118/Beep-Enhances-Every-Playthrough; la rama `ui-ordenador-wip` se sube como `main`).
 
 ## Comandos
 
@@ -32,7 +32,7 @@ npm run build          # build Windows (dist/win-unpacked)
 - Commits por bloque lógico en `mejoras`; nunca push sin que el usuario lo pida.
 - Datos pesados (listas de ~700 mods, logs, colecciones de Steam): NO leerlos en el chat. Procesarlos con los scripts deterministas de `C:\Proyectos\mi-sistema` (salida JSON en `data/out/`) y leer solo el resumen.
 - Steam: solo la Web API (GetPublishedFileDetails/GetCollectionDetails en lotes de 100), nunca páginas HTML; ≥2 s entre peticiones; ante 429 o «demasiadas solicitudes» esperar 30 s/1 min/2 min (3 intentos) y parar avisando; caché de una semana salvo que el usuario pida refrescar. El análisis nunca espera a Steam: ordena con la caché y refresca en segundo plano. «Sin datos» no es «sin requisitos»: se muestra «requisitos no verificados» y no se guarda una lista vacía.
-- Ordenador: el núcleo es el paquete `kenshi-sorter` (`file:../kenshi-sorter`, ESM) usado vía `lib/ordenador.js`. Ver memoria `beep-plan-ordenador`.
+- Ordenador: el núcleo es el paquete `kenshi-sorter` (`github:Rimuro3118/kenshi-sorter#vX.Y.Z`, ESM; código en `C:\Proyectos\kenshi-sorter`; para cambiarlo: tag nuevo allí y `npm install github:Rimuro3118/kenshi-sorter#vX.Y.Z` aquí) usado vía `lib/ordenador.js`. Ver memoria `beep-plan-ordenador`.
 
 ## Pendientes (rama `ui-ordenador-wip`; detenerse al final de cada bloque para revisión)
 
