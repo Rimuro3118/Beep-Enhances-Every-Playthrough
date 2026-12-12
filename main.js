@@ -7,6 +7,7 @@ const steamDetect = require('./lib/steam-detect');
 const steamApi = require('./lib/steam-api');
 
 const ordenador = require('./lib/ordenador');
+const navegacion = require('./lib/navegacion');
 
 // Lets tests and screenshots run against a throwaway profile without touching the real one.
 if (process.env.BEEP_USER_DATA) app.setPath('userData', process.env.BEEP_USER_DATA);
@@ -114,6 +115,17 @@ function createWindow() {
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
+  });
+
+  // Built-in browser: only Steam and Nexus load inside the app, no Node or preload in it.
+  mainWindow.webContents.on('will-attach-webview', (event, webPreferences, params) => {
+    delete webPreferences.preload;
+    webPreferences.nodeIntegration = false;
+    webPreferences.contextIsolation = true;
+    if (!navegacion.permitidaEnApp(params.src)) event.preventDefault();
+  });
+  mainWindow.webContents.on('did-attach-webview', (_event, contents) => {
+    navegacion.protegerWebview(contents, (url) => shell.openExternal(url));
   });
 }
 
@@ -382,7 +394,7 @@ ipcMain.handle('diff-sector-conflict', (event, zonePathsByMod, gamePath, zx, zy)
 // Sin actualizaciones automáticas: esta versión nunca se reemplaza con la del repo original.
 
 ipcMain.handle('open-external', (_event, url) => {
-  shell.openExternal(url);
+  if (navegacion.esWeb(url)) shell.openExternal(url);
 });
 
 ipcMain.handle('show-in-folder', (_event, filePath) => {

@@ -3316,10 +3316,10 @@ aiImportBtn.addEventListener('click', () => {
       }), 'error');
       // Details go to the console — the status bar only has room for the summary.
       if (result.unknownCategories.length) {
-        console.warn('[BEEP v1.2.12] Unknown AI categories:', result.unknownCategories);
+        console.warn('[BEEP v1.3.0] Unknown AI categories:', result.unknownCategories);
       }
       if (result.missing.length) {
-        console.warn('[BEEP v1.2.12] Filenames not found:', result.missing.slice(0, 25));
+        console.warn('[BEEP v1.3.0] Filenames not found:', result.missing.slice(0, 25));
       }
     }
   }

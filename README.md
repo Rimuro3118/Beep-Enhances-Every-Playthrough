@@ -275,7 +275,7 @@ The import dialog stays open and shows the reason. The two real causes are:
 2. The reply uses category names you do not have. Names are matched case-insensitively with a prefix fallback, but `[Weapons]` will not match a category called `Armor & Weapons` unless that is the closest prefix.
 
 **Only some mods were applied.**
-The status bar reports how many filenames and category names failed. Open the DevTools console (`Ctrl+Shift+I`): the exact filenames and unknown category names are logged with a `[BEEP v1.2.12]` prefix.
+The status bar reports how many filenames and category names failed. Open the DevTools console (`Ctrl+Shift+I`): the exact filenames and unknown category names are logged with a `[BEEP v1.3.0]` prefix.
 
 **Symlink creation fails on Windows.**
 Creating directory symlinks requires administrator rights. Use the in-app relaunch-as-admin action, or enable Windows Developer Mode.
