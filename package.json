@@ -42,10 +42,9 @@
     ]
   },
   "devDependencies": {
-    "electron": "^35.0.0",
-    "electron-builder": "^26.0.0",
-    "rcedit": "^5.0.2",
-    "sharp": "^0.34.5"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "rcedit": "^5.0.2"
   },
   "dependencies": {
     "kenshi-sorter": "github:Rimuro3118/kenshi-sorter#v1.0.1"
